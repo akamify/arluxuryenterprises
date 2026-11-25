@@ -1,0 +1,13 @@
+﻿{
+    "asset":  "/images/ar-clean-combo.png",
+    "kind":  "illustrative product packaging mockup, not verified product photography",
+    "generator":  "Built-in image_gen tool",
+    "prompt":  "Premium photorealistic ecommerce product mockup, landscape 1536x1024. Four AR CLEAN household cleaning bottles side by side on a pale white marble plinth, light ice-blue studio background and subtle blurred green plant. Left to right: small transparent cleaning concentrate bottle with white cap and yellow label; taller cyan glass cleaner bottle with blue spray trigger; rounded yellow dish wash bottle with yellow dispensing cap; royal blue curved toilet cleaner bottle with angled red cap. Navy and gold AR shield, AR CLEAN brand text and simple product names. Front-facing labels, separated bottles, aligned bottoms, soft daylight, realistic plastic reflections. No prices or claims. Illustrative packaging concept based on the supplied reference, not verified product photography.",
+    "lifestyleImages":  [
+                            "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1",
+                            "https://images.unsplash.com/photo-1497366811353-6870744d04b2",
+                            "https://images.unsplash.com/photo-1620626011761-996317b8d101"
+                        ],
+    "cutoutAsset":  "/images/ar-clean-bottles.png",
+    "cutoutPrompt":  "Remove all background from the AR CLEAN four-bottle mockup. Preserve bottle labels, shapes and colors. Reposition in four equal quarter columns with one complete bottle centered in each quarter, transparent gaps, equal baselines and actual alpha transparency. No cropping, panels or checkerboard."
+}
