@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import OrderSummary from "./OrderSummary";
 import { getUserEmail, getUserToken } from "../../utils/auth";
 import { trackPurchase } from "../../utils/metaPixel";
+import { COMBO } from "../../lib/combo";
 
 const API_BASE = "/api/user";
 
@@ -136,6 +137,8 @@ export default function CheckoutPayment({
     }
     localStorage.removeItem("checkout_selected_address_id");
     localStorage.removeItem("purefire_checkout_promo");
+    localStorage.removeItem(COMBO.cartKey);
+    window.dispatchEvent(new Event("ar-clean:cart"));
   };
 
   const handlePay = async () => {
@@ -201,7 +204,7 @@ export default function CheckoutPayment({
         key: orderJson.key,
         amount: orderJson.amount,
         currency: orderJson.currency,
-        name: "Jeevan Wellness",
+        name: "AR CLEAN",
         description: "Order payment",
         order_id: orderJson.order?.id,
         prefill: { email: getUserEmail() },

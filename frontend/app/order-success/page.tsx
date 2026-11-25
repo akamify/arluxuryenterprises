@@ -20,8 +20,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     ? `Order #${orderId} ${isCod ? "Placed" : "Confirmed"}`
     : `Order ${isCod ? "Placed" : "Confirmed"}`;
   const description = orderId
-    ? `Your Jeevan Wellness order #${orderId} has been placed successfully${isCod ? " with cash on delivery" : " and payment is confirmed"}.`
-    : `Your Jeevan Wellness order has been placed successfully${isCod ? " with cash on delivery" : " and payment is confirmed"}.`;
+    ? `Your AR CLEAN order #${orderId} has been placed successfully${isCod ? " with cash on delivery" : " and payment is confirmed"}.`
+    : `Your AR CLEAN order has been placed successfully${isCod ? " with cash on delivery" : " and payment is confirmed"}.`;
 
   return {
     title,

@@ -9,6 +9,7 @@ import AddressPanel from "../profile/components/addresses/AddressPanel";
 import { AddressItem, AddressPayload } from "../profile/components/addresses/types";
 import { getUserEmail, getUserToken } from "../utils/auth";
 import { trackInitiateCheckout } from "../utils/metaPixel";
+import { COMBO, isComboProduct } from "../lib/combo";
 
 const API_BASE = "/api/user";
 
@@ -74,7 +75,7 @@ export default function CheckoutPage() {
         if (rawBuyNow) {
           try {
             const parsed = JSON.parse(rawBuyNow);
-            if (parsed?.product_id) buyNowItem = parsed;
+            if (isComboProduct(parsed)) buyNowItem = parsed;
           } catch {
             buyNowItem = null;
           }
@@ -88,14 +89,14 @@ export default function CheckoutPage() {
             },
             body: JSON.stringify({ email: getUserEmail() }),
           }),
-          fetch(`${API_BASE}/get-user-cart`, {
+          buyNowItem ? Promise.resolve(null) : fetch(`${API_BASE}/get-user-cart`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ cart_id: localStorage.getItem("cart_id") || "" }),
           }),
         ]);
         const addrJson = addrRes.ok ? await addrRes.json() : { addresses: [] };
-        const cartJson = cartRes.ok ? await cartRes.json() : { items: [] };
+        const cartJson = cartRes?.ok ? await cartRes.json() : { items: [] };
         const addrList = addrJson.addresses || addrJson.data || [];
         const preferredAddressId = localStorage.getItem("checkout_selected_address_id") || "";
         setAddresses(addrList);
@@ -115,7 +116,7 @@ export default function CheckoutPage() {
           setCartItems([buyNowItem]);
         } else {
           setIsBuyNow(false);
-          setCartItems(cartJson.items || []);
+          setCartItems((cartJson.items || []).filter((item: CartItem) => isComboProduct(item)));
         }
       } catch (error: unknown) {
         setError(error instanceof Error ? error.message : "Failed to load checkout data");
@@ -306,10 +307,10 @@ export default function CheckoutPage() {
   if (!authReady || loading) {
     return (
       <main className="max-w-6xl mx-auto p-4 md:p-6">
-        <div className="fixed inset-0 z-50 bg-white flex items-center justify-center">
+        <div className="min-h-[50vh] bg-white flex items-center justify-center" role="status">
           <div className="flex flex-col items-center gap-4">
             <div className="w-14 h-14 rounded-full border-2 border-black/20 border-t-black animate-spin" />
-            <div className="text-xs uppercase tracking-[0.3em] text-black/70">Loading Checkout...</div>
+            <div className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">Preparing your AR CLEAN checkout…</div>
           </div>
         </div>
       </main>
@@ -332,8 +333,9 @@ export default function CheckoutPage() {
       <div className="grid gap-6 md:grid-cols-[1.6fr_1fr] items-start">
         <section className="grid gap-4">
           <div>
-            <h1 className="text-xl font-semibold">Checkout</h1>
-            <p className="text-sm text-[var(--muted)]">Select a delivery address.</p>
+            <p className="ar-eyebrow">AR CLEAN · {COMBO.name}</p>
+            <h1 className="mt-2 text-3xl font-bold">Complete your order.</h1>
+            <p className="mt-3 text-sm text-[var(--muted)]">Select your delivery address and review your combo pack.</p>
           </div>
           <div className="flex gap-2">
             <button className="btn btn-ghost" type="button" onClick={openAdd}>

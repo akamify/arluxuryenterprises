@@ -140,7 +140,7 @@ export default function AdminSidebar({
             className={`flex min-w-0 items-center font-semibold tracking-tight text-white ${visuallyExpanded ? "gap-2" : "justify-center"
               }`}
             onClick={onClose}
-            title="Jeevan Wellness Admin"
+            title="AR CLEAN Admin"
           >
             <Image
               src="/logo-small.png"
@@ -151,7 +151,7 @@ export default function AdminSidebar({
               priority
             />
 
-            {visuallyExpanded && <span className="truncate">Jeevan Wellness Admin</span>}
+            {visuallyExpanded && <span className="truncate">AR CLEAN Admin</span>}
           </Link>
 
           {visuallyExpanded && (

@@ -1,44 +1,8 @@
-"use client";
-
-import { siteInfo } from "../utils/site-info";
-
-const faqs = [
-  {
-    q: "How long does delivery take?",
-    a: "Delivery timelines vary by location. You will receive tracking once your order ships.",
-  },
-  {
-    q: "What is your return and exchange policy?",
-    a: "Returns and exchanges are available within 7 days of delivery, subject to eligibility.",
-  },
-  {
-    q: "How can I contact support?",
-    a: "Use the email or phone details below to reach our support team.",
-  },
-  {
-    q: "Can I change or cancel my order?",
-    a: "Orders can be changed or cancelled before they are dispatched from our warehouse.",
-  },
-];
-
+﻿import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import ComboFAQs from "../components/ComboFAQs";
+export const metadata: Metadata = { title: "Frequently Asked Questions", description: "Answers about the AR CLEAN ₹299 combo, included products, usage and orders." };
 export default function FaqsPage() {
-  return (
-    <main className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-semibold mb-4">FAQs</h1>
-      <div className="grid gap-4 text-sm text-[var(--ink)]">
-        {faqs.map((item) => (
-          <div key={item.q} className="border border-black/10 rounded-[5px] p-4">
-            <div className="font-semibold">{item.q}</div>
-            <div className="mt-2 text-[var(--muted)]">{item.a}</div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-6 grid gap-2 text-sm">
-        <div className="font-semibold">{siteInfo.name}</div>
-        <div>{siteInfo.supportEmail}</div>
-        <div>{siteInfo.supportPhone}</div>
-        <div>{siteInfo.supportLocation}</div>
-      </div>
-    </main>
-  );
+  return <main className="ar-container ar-info-page"><div className="ar-page-heading"><span className="ar-eyebrow">GOOD QUESTIONS. CLEAR ANSWERS.</span><h1>A little more about<br />your everyday combo.</h1><p>Everything you need to know before your essentials arrive.</p></div><ComboFAQs /><div className="ar-info-callout"><div><h2>Still have a question?</h2><p>For ingredients, product details or help with an order, get in touch.</p></div><Link href="/contact" className="ar-button ar-button-navy">Contact Support <ArrowRight size={18} /></Link></div></main>;
 }

@@ -1,28 +1,4 @@
-import type { MetadataRoute } from "next";
-
+﻿import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
-    return {
-        name: "Jeevan Wellness",
-        short_name: "Jeevan Wellness",
-        description:
-            "Jeevan Wellness brings thoughtful wellness products and everyday care for every life.",
-        start_url: "/",
-        display: "standalone",
-        background_color: "#f7f5ef",
-        theme_color: "#0d746c",
-        icons: [
-            {
-                src: "/icon.png",
-                sizes: "512x512",
-                type: "image/png",
-                purpose: "any",
-            },
-            {
-                src: "/favicon-32x32.png",
-                sizes: "32x32",
-                type: "image/png",
-                purpose: "any",
-            },
-        ],
-    };
+  return { name: "AR CLEAN", short_name: "AR CLEAN", description: "Four home cleaning essentials. One ₹299 combo pack.", start_url: "/", display: "standalone", background_color: "#FFFFFF", theme_color: "#0B234B", icons: [{ src: "/brand-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }] };
 }

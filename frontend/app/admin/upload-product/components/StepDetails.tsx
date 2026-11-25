@@ -60,7 +60,7 @@ export default function StepDetails({
         </div>
 
         <div className="grid gap-4">
-          {renderInput("name", "Product name", "Jeevan Wellness Medicine")}
+          {renderInput("name", "Product name", "AR CLEAN Home Cleaning Combo Pack")}
 
           <div className="grid gap-4 sm:grid-cols-2">
             {renderInput("weight", "Net weight", "60 tablets / 100 ml")}

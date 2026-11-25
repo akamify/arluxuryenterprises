@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "optimize:images": "node scripts/optimize-pack.cjs",
+    "test": "node --test tests/*.test.cjs"
   },
   "dependencies": {
     "color-namer": "^1.4.0",

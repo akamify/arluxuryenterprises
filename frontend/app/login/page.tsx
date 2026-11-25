@@ -1209,7 +1209,7 @@ export default function LoginPage() {
     <main
       className="
         flex
-        min-h-screen
+        min-h-[70vh]
         w-full
         min-w-0
         items-center
@@ -1268,7 +1268,7 @@ export default function LoginPage() {
                 py-1
                 text-xs
                 font-bold
-                text-[#1d7d73]
+                text-[#0b234b]
                 shadow-sm
               "
             >
@@ -1289,8 +1289,8 @@ export default function LoginPage() {
                 sm:text-4xl
               "
             >
-              Seamless access,
-              lightning fast.
+              Your home essentials,
+              one simple account.
             </h1>
 
             <p
@@ -1302,8 +1302,7 @@ export default function LoginPage() {
               "
             >
               Access your orders,
-              track shipments, save
-              favorite products, and
+              track shipments and
               manage your profile
               securely without the
               hassle of remembering
@@ -1347,7 +1346,7 @@ export default function LoginPage() {
                   justify-center
                   rounded-xl
                   bg-teal-50
-                  text-[#1d7d73]
+                  text-[#0b234b]
                 "
               >
                 <ShoppingBag
@@ -1404,7 +1403,7 @@ export default function LoginPage() {
                   justify-center
                   rounded-xl
                   bg-teal-50
-                  text-[#1d7d73]
+                  text-[#0b234b]
                 "
               >
                 <CheckCircle2
@@ -1461,7 +1460,7 @@ export default function LoginPage() {
                   justify-center
                   rounded-xl
                   bg-teal-50
-                  text-[#1d7d73]
+                  text-[#0b234b]
                 "
               >
                 <User size={16} />
@@ -1522,7 +1521,7 @@ export default function LoginPage() {
               className="
                 border-b
                 border-slate-100
-                bg-[#1d7d73]
+                bg-[#0b234b]
                 px-6
                 py-8
                 text-white
@@ -1658,7 +1657,7 @@ export default function LoginPage() {
                       transition
                       placeholder:text-slate-400
                       hover:border-slate-300
-                      focus:border-[#1d7d73]
+                      focus:border-[#0b234b]
                       focus:bg-white
                       focus:ring-4
                       focus:ring-teal-500/10
@@ -1686,7 +1685,7 @@ export default function LoginPage() {
                       font-bold
                       text-slate-500
                       transition
-                      hover:text-[#1d7d73]
+                      hover:text-[#0b234b]
                       disabled:opacity-60
                     "
                   >
@@ -1795,7 +1794,7 @@ export default function LoginPage() {
                         transition
                         placeholder:text-slate-300
                         hover:border-slate-300
-                        focus:border-[#1d7d73]
+                        focus:border-[#0b234b]
                         focus:bg-white
                         focus:ring-4
                         focus:ring-teal-500/10
@@ -1885,7 +1884,7 @@ export default function LoginPage() {
                       justify-center
                       gap-2
                       rounded-xl
-                      bg-[#1d7d73]
+                      bg-[#0b234b]
                       px-5
                       text-sm
                       font-semibold
@@ -1893,7 +1892,7 @@ export default function LoginPage() {
                       shadow-md
                       shadow-teal-900/15
                       transition-all
-                      hover:bg-[#16645c]
+                      hover:bg-[#173d6c]
                       hover:shadow-lg
                       hover:shadow-teal-900/25
                       active:scale-[0.98]
@@ -2099,8 +2098,8 @@ export default function LoginPage() {
                       tracking-wider
                       text-slate-700
                       transition
-                      hover:border-[#1d7d73]
-                      hover:text-[#1d7d73]
+                      hover:border-[#0b234b]
+                      hover:text-[#0b234b]
                     "
                   >
                     <ArrowLeft
@@ -2140,7 +2139,7 @@ export default function LoginPage() {
                       justify-center
                       gap-2
                       rounded-xl
-                      bg-[#1d7d73]
+                      bg-[#0b234b]
                       px-5
                       text-sm
                       font-semibold
@@ -2148,7 +2147,7 @@ export default function LoginPage() {
                       shadow-md
                       shadow-teal-900/15
                       transition-all
-                      hover:bg-[#16645c]
+                      hover:bg-[#173d6c]
                       hover:shadow-lg
                       hover:shadow-teal-900/25
                       active:scale-[0.98]
@@ -2191,8 +2190,8 @@ export default function LoginPage() {
                       font-bold
                       text-slate-700
                       transition
-                      hover:border-[#1d7d73]
-                      hover:text-[#1d7d73]
+                      hover:border-[#0b234b]
+                      hover:text-[#0b234b]
                       disabled:cursor-not-allowed
                       disabled:opacity-60
                     "
@@ -2235,8 +2234,8 @@ export default function LoginPage() {
                       font-bold
                       text-slate-700
                       transition
-                      hover:border-[#1d7d73]
-                      hover:text-[#1d7d73]
+                      hover:border-[#0b234b]
+                      hover:text-[#0b234b]
                     "
                   >
                     <ArrowLeft

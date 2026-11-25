@@ -18,7 +18,11 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The AR CLEAN storefront uses system fonts, native scrolling and native FAQ accordions. Homepage and product content render statically; catalog availability is checked when checkout starts.
+
+The original combo artwork is `public/pack.png`. After replacing it, run `npm run optimize:images` to generate the three responsive WebP sizes. Pages share the product configuration in `app/lib/combo.ts`, the storefront styles in `app/storefront.css`, and a persistent single-product cart. Search and collection routes redirect to `/product`.
+
+Run `npm test`, `npx tsc --noEmit`, and `npm run build` for validation. Live checkout requires the configured backend to be running with a published cleaning combo record priced at ₹299 and available stock. The frontend never substitutes a wellness product or invents a product ID.
 
 ## Learn More
 

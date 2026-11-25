@@ -54,7 +54,7 @@ const resolveImageUrl = (raw: string, base: string) => {
 
 const defaultMetadata: Metadata = {
     title: "Product",
-    description: "Explore thoughtful wellness products from Jeevan Wellness.",
+    description: "Explore the complete home cleaning combo pack from AR CLEAN.",
 };
 
 export async function buildProductMetadataById(id: string, slug?: string): Promise<Metadata> {
@@ -99,11 +99,11 @@ export async function buildProductMetadataById(id: string, slug?: string): Promi
         if (!product) {
             return generateProductMetadata({
                 title: "Product",
-                description: defaultMetadata.description || "Explore thoughtful wellness products from Jeevan Wellness.",
+                description: defaultMetadata.description || "Explore the complete home cleaning combo pack from AR CLEAN.",
                 url: canonicalUrl,
                 image: `${siteUrl}/icon.png`,
-                imageAlt: "Jeevan Wellness",
-                tags: ["wellness products", "everyday wellness", "health and care"],
+                imageAlt: "AR CLEAN",
+                tags: ["home cleaning essentials", "everyday cleaning", "cleaning combo pack"],
             });
         }
 
@@ -120,7 +120,7 @@ export async function buildProductMetadataById(id: string, slug?: string): Promi
         // Category tag
         const categoryName = typeof product.catagory_id === "object"
             ? product.catagory_id?.name
-            : "wellness";
+            : "home cleaning";
 
         return generateProductMetadata({
             title,
@@ -130,7 +130,7 @@ export async function buildProductMetadataById(id: string, slug?: string): Promi
             url: canonicalUrl,
             price,
             originalPrice: mrp,
-            tags: [categoryName || "wellness", "everyday wellness", "health and care"],
+            tags: [categoryName || "home cleaning", "everyday cleaning", "cleaning combo pack"],
         });
     } catch (error) {
         console.error("Error fetching product metadata:", error);

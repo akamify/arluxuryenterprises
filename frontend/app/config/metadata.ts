@@ -1,70 +1,23 @@
-/**
- * Centralized SEO metadata configuration
- * Provides consistent branding and defaults across the site
- */
-
+import type { Metadata } from "next";
+﻿const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || "http://localhost:3000";
 export const siteConfig = {
-    name: process.env.NEXT_PUBLIC_SITE_NAME || "Jeevan Wellness",
-    description:
-        process.env.NEXT_PUBLIC_SITE_DESCRIPTION ||
-        "Jeevan Wellness brings thoughtful wellness products and everyday care for every life.",
-    tagline: "Wellness for every life.",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "https://jeevanwellness.com",
-    ogImage: "/icon.png",
-    logoImage: "/icon.png",
-    twitterHandle: "",
-    author: process.env.NEXT_PUBLIC_SITE_NAME || "Jeevan Wellness",
-    keywords: [
-        "Jeevan Wellness",
-        "wellness products",
-        "health and wellness",
-        "everyday wellness",
-        "wellness for every life",
-    ],
+  name: "AR CLEAN",
+  description: "Four everyday cleaning essentials in one ₹299 combo pack. Discover AR CLEAN cleaning concentrate, glass cleaner, dish wash liquid and toilet cleaner.",
+  tagline: "A cleaner home, made simple.",
+  url: /^https?:\/\//i.test(configuredUrl) ? configuredUrl.replace(/\/$/, "") : `https://${configuredUrl.replace(/\/$/, "")}`,
+  ogImage: "/images/ar-clean-pack-800.webp",
+  logoImage: "/brand-icon.svg",
+  twitterHandle: "",
+  author: "AR CLEAN · A R Luxury Enterprises",
+  keywords: ["AR CLEAN", "home cleaning combo", "cleaning concentrate", "glass cleaner", "dish wash liquid", "toilet cleaner", "cleaning combo 299"],
 };
-
-export const defaultMetadata = {
-    title: {
-        default: siteConfig.name,
-        template: `%s | ${siteConfig.name}`,
-    },
-    description: siteConfig.description,
-    keywords: siteConfig.keywords,
-    authors: [{ name: siteConfig.author }],
-    creator: siteConfig.author,
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-        },
-    },
-    openGraph: {
-        type: "website",
-        locale: "en_IN",
-        url: siteConfig.url,
-        siteName: siteConfig.name,
-        title: siteConfig.name,
-        description: siteConfig.description,
-        images: [
-            {
-                url: `${siteConfig.url}${siteConfig.ogImage}`,
-                width: 512,
-                height: 512,
-                alt: siteConfig.name,
-                type: "image/png",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: siteConfig.name,
-        description: siteConfig.description,
-        images: [`${siteConfig.url}${siteConfig.ogImage}`],
-        creator: siteConfig.twitterHandle ? `@${siteConfig.twitterHandle}` : undefined,
-    },
-    alternates: {
-        canonical: siteConfig.url,
-    },
+export const defaultMetadata: Metadata = {
+  title: { default: "AR CLEAN | Home Cleaning Combo Pack", template: "%s | AR CLEAN" },
+  description: siteConfig.description,
+  keywords: siteConfig.keywords,
+  authors: [{ name: siteConfig.author }],
+  creator: siteConfig.author,
+  robots: { index: true, follow: true },
+  openGraph: { type: "website", locale: "en_IN", url: siteConfig.url, siteName: siteConfig.name, title: "AR CLEAN | Home Cleaning Combo Pack", description: siteConfig.description, images: [{ url: siteConfig.ogImage, width: 800, height: 800, alt: "AR CLEAN ₹299 combo pack" }] },
+  twitter: { card: "summary_large_image", title: "AR CLEAN | Home Cleaning Combo Pack", description: siteConfig.description, images: [siteConfig.ogImage] },
 };

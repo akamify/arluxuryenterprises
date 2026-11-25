@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { COMBO } from "../../lib/combo";
+
 type CartItem = {
   product_id?: number | string;
   title?: string;
@@ -61,18 +63,23 @@ export default function OrderSummary({
   return (
     <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#1d7d73]">Checkout</div>
-        <div className="mt-1 text-lg font-bold text-[#24322b]">Order summary</div>
+        <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#0b234b]">Checkout</div>
+        <div className="mt-1 text-lg font-bold text-[#0b234b]">Order summary</div>
       </div>
+      {items.map((item, index) => <div className="ar-order-item-preview" key={String(item.product_id) + "-" + index}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={COMBO.thumbnail} width={70} height={70} alt="AR CLEAN original combo pack" />
+        <div><strong>{COMBO.name}</strong><span>{item.qty || item.quantity || 1} complete pack(s) - 4 products in each</span></div>
+      </div>)}
       <div className="grid gap-2 text-sm">
         <div className="flex items-center justify-between text-[var(--muted)]">
           <span>MRP</span>
           <span>{"\u20B9"}{mrpTotal.toFixed(0)}</span>
         </div>
-        <div className="flex items-center justify-between text-sm">
+        {savings > 0 && <div className="flex items-center justify-between text-sm">
           <span>Discount</span>
           <span className="text-green-700">- ₹{(mrpTotal - subtotal).toLocaleString("en-IN")}</span>
-        </div>
+        </div>}
         <div className="flex items-center justify-between">
           <span>Subtotal</span>
           <span>{"\u20B9"}{subtotal.toFixed(0)}</span>
@@ -83,15 +90,15 @@ export default function OrderSummary({
             <span>- {"\u20B9"}{promoDiscount.toFixed(0)}</span>
           </div>
         ) : null}
-        <div className="flex items-center justify-between border-t border-slate-100 pt-3 font-bold text-[#173f32]">
+        <div className="flex items-center justify-between border-t border-slate-100 pt-3 font-bold text-[#0b234b]">
           <span>Total</span>
           <span>{"\u20B9"}{payable.toFixed(0)}</span>
         </div>
       </div>
-      <div className="grid gap-2 rounded-xl border border-[#dce6dc] bg-[#f7f4e9] p-3">
+      <div className="grid gap-2 rounded-xl border border-[#dce5f0] bg-[#f0f6ff] p-3">
         <div className="flex items-center gap-2">
           <input
-            className="min-w-0 flex-1 rounded-lg border border-[#dce6dc] bg-white px-3 py-2 text-sm uppercase outline-none focus:border-[#1d7d73]"
+            className="min-w-0 flex-1 rounded-lg border border-[#dce5f0] bg-white px-3 py-2 text-sm uppercase outline-none focus:border-[#0b234b]"
             placeholder="Promo code"
             value={promoCode}
             onChange={(event) => onPromoCodeChange(event.target.value)}
@@ -118,7 +125,7 @@ export default function OrderSummary({
         {promoMessage ? <p className="text-xs font-medium text-[var(--muted)]">{promoMessage}</p> : null}
       </div>
       <div className="grid gap-2">
-        <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#1d7d73]">
+        <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#0b234b]">
           Payment method
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -133,8 +140,8 @@ export default function OrderSummary({
                 type="button"
                 className={`rounded-xl border px-3 py-3 text-left transition ${
                   selected
-                    ? "border-[#1d7d73] bg-[#eaf3e8] text-[#173f32]"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-[#1d7d73]/50"
+                    ? "border-[#0b234b] bg-[#f0f6ff] text-[#0b234b]"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-[#0b234b]/50"
                 }`}
                 onClick={() => onPaymentMethodChange(option.value)}
               >

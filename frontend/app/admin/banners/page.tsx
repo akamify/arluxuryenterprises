@@ -752,7 +752,7 @@ function BannerModal({
               Badge text
               <input
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-slate-900"
-                placeholder="Premium Wellness"
+                placeholder="Home Cleaning Combo"
                 value={form.badgeText}
                 maxLength={MAX_BADGE_CHARS}
                 onChange={(event) => onChange({ ...form, badgeText: event.target.value })}
@@ -764,7 +764,7 @@ function BannerModal({
               Subtitle (optional)
               <textarea
                 className="min-h-[82px] rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-slate-900"
-                placeholder="Fresh essentials for everyday wellness"
+                placeholder="Four everyday cleaning essentials in one pack"
                 value={form.subtitle}
                 maxLength={MAX_SUBTITLE_CHARS}
                 onChange={(event) => onChange({ ...form, subtitle: event.target.value })}

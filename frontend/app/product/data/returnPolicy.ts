@@ -1,6 +1,6 @@
 export const returnPolicyText = `Returns, Exchange, & Refund Policy
 No returns, exchanges, or refunds
-Jeevan Wellness products are non-returnable because they are wellness and hygiene-sensitive items.
+AR CLEAN products are non-returnable because they are household cleaning liquids.
 
 We offer free shipping on all orders.
 
@@ -14,6 +14,6 @@ Exchange requests are not accepted for delivered products.
 
 Products cannot be returned after delivery, whether opened or unopened.
 
-Orders can be cancelled or modified (phone number, address, or order details) if they have not yet been dispatched from our warehouse. Contact Jeevan Wellness support to request changes.
+Orders can be cancelled or modified (phone number, address, or order details) if they have not yet been dispatched from our warehouse. Contact AR CLEAN support to request changes.
 
 For detailed information, please visit our Returns, Exchange, and Refund Policy page.`;

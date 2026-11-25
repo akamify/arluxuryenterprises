@@ -1,5 +1,2 @@
-import { redirect } from "next/navigation";
-
-export default function CollectionsRoot() {
-  redirect("/collections/all");
-}
+﻿import { redirect } from "next/navigation";
+export default function CollectionRedirect() { redirect("/product"); }

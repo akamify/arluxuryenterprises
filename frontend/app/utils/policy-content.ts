@@ -45,7 +45,7 @@ export const returnSections = [
   {
     title: "Non-returnable products",
     body: [
-      "Jeevan Wellness products are non-returnable because they are wellness and hygiene-sensitive items.",
+      "AR CLEAN products are non-returnable because they are household cleaning liquids.",
       "Once an order is delivered, it cannot be returned or exchanged.",
     ],
   },
@@ -69,7 +69,7 @@ export const refundSections = [
   {
     title: "No refunds",
     body: [
-      "Jeevan Wellness products are non-refundable once an order is placed and processed.",
+      "AR CLEAN products are non-refundable once an order is placed and processed.",
       "No refund is available for delivered products, opened products, used products, change of mind, or incorrect product selection.",
     ],
   },

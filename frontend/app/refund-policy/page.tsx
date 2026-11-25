@@ -5,7 +5,7 @@ export default function RefundPolicyPage() {
   return (
     <PolicyPage
       title="Refund Policy"
-      intro="Jeevan Wellness products are non-refundable once an order is placed and processed."
+      intro="AR CLEAN products are non-refundable once an order is placed and processed."
       sections={refundSections}
       updated={policyUpdated}
     />

@@ -1,12 +1,12 @@
-export const siteInfo = {
-  name: process.env.NEXT_PUBLIC_SITE_NAME || "Jeevan Wellness",
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@jeevanwellness.com",
-  supportPhone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+91 79053 25078",
+﻿export const siteInfo = {
+  name: "AR CLEAN",
+  supportEmail: /jeevan|purefire|slcreation/i.test(process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "") ? "" : (process.env.NEXT_PUBLIC_SUPPORT_EMAIL || ""),
+  supportPhone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+91 79705 44293",
   supportLocation: process.env.NEXT_PUBLIC_SUPPORT_LOCATION || "India",
-  supportTitle: process.env.NEXT_PUBLIC_SUPPORT_TITLE || "Support",
-  contactTitle: process.env.NEXT_PUBLIC_CONTACT_TITLE || "Contact",
-  returnsTitle: process.env.NEXT_PUBLIC_RETURNS_TITLE || "Returns & Exchange",
-  shippingTitle: process.env.NEXT_PUBLIC_SHIPPING_TITLE || "Shipping Info",
-  privacyTitle: process.env.NEXT_PUBLIC_PRIVACY_TITLE || "Privacy Policy",
-  termsTitle: process.env.NEXT_PUBLIC_TERMS_TITLE || "Terms & Conditions",
+  supportTitle: "Customer Support",
+  contactTitle: "Contact AR CLEAN",
+  returnsTitle: "Returns & Replacements",
+  shippingTitle: "Shipping Information",
+  privacyTitle: "Privacy Policy",
+  termsTitle: "Terms & Conditions",
 };

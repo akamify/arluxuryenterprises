@@ -1,85 +1,44 @@
-﻿"use client";
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, ClipboardList, Headphones, House, Layers3, Menu, Minus, Package, Plus, Search, Shield, ShoppingCart, Sparkles, UserRound, X, Zap } from "lucide-react";
-import "./clean-home.css";
-const IMAGE = "/images/ar-clean-combo.png";
-const contents = [
- { name: "Cleaning Concentrate", size: "100 ml", description: "Your everyday, multi-purpose cleaning essential.", tone: "cream" },
- { name: "Glass Cleaner", size: "250 ml", description: "A dedicated essential for glass and mirrors.", tone: "blue" },
- { name: "Dish Wash Liquid", size: "250 ml", description: "An everyday essential for your kitchen sink.", tone: "cream" },
- { name: "Toilet Cleaner", size: "250 ml", description: "A dedicated addition to your bathroom routine.", tone: "lavender" },
-];
-const faqs = [
- ["What’s included in the combo pack?", "Cleaning Concentrate (100 ml), Glass Cleaner (250 ml), Dish Wash Liquid (250 ml) and Toilet Cleaner (250 ml). The combo price is ₹299."],
- ["How should I use each product?", "Follow the directions and dilution instructions on each product label. Check surface compatibility before use, keep products away from children, and never mix cleaning products."],
- ["What are the ingredients in these products?", "Please refer to the individual product labels for ingredient information, or contact our support team before ordering."],
- ["How long will delivery take?", "Delivery availability, charges and estimated timing depend on your address. Please check the shipping information or contact support for details."],
- ["Can I return or replace the product?", "Please read our Returns & Replacements policy for eligibility and the process. Contact support if your order arrives damaged or contains an incorrect item."],
-];
-type Product = { product_id?: string | number; name?: string; title?: string; price?: number; selling_price?: number; quantity?: number; product_image?: string[] };
-function Brand() { return <a href="/#top" className="clean-brand" aria-label="AR CLEAN home"><span className="clean-crest"><Shield size={39} strokeWidth={1.4} /><b>AR</b></span><span>AR CLEAN</span></a>; }
-function Qty({ value, onChange }: { value: number; onChange: (value: number) => void }) { return <div className="clean-qty"><button type="button" aria-label="Decrease quantity" disabled={value <= 1} onClick={() => onChange(value - 1)}><Minus size={16} /></button><output aria-live="polite">{value}</output><button type="button" aria-label="Increase quantity" disabled={value >= 20} onClick={() => onChange(value + 1)}><Plus size={16} /></button></div>; }
+﻿import Link from "next/link";
+import { ArrowRight, Check, ClipboardList, Droplets, GlassWater, Headphones, House, Layers3, Package, ShoppingCart, Sparkles, Utensils } from "lucide-react";
+import ComboImage from "../../components/ComboImage";
+import ComboContents from "../../components/ComboContents";
+import ComboFAQs from "../../components/ComboFAQs";
+import ComboPurchase from "../../components/ComboPurchase";
+import { comboContents } from "../../lib/combo";
+
 export default function CleanHomepage() {
- const [quantity, setQuantity] = useState(1), [cartQty, setCartQty] = useState(0);
- const [menuOpen, setMenuOpen] = useState(false), [cartOpen, setCartOpen] = useState(false);
- const [query, setQuery] = useState(""), [searched, setSearched] = useState(false);
- const [product, setProduct] = useState<Product | null>(null), [message, setMessage] = useState("");
- const drawer = useRef<HTMLDivElement>(null);
- useEffect(() => {
-  try { const saved = Number(localStorage.getItem("ar_clean_combo_qty")); if (Number.isInteger(saved) && saved > 0) setCartQty(Math.min(20, saved)); } catch { /* Storage is optional. */ }
-  const controller = new AbortController();
-  fetch("/api/user/show-product?page=1&limit=100", { signal: controller.signal }).then(r => r.ok ? r.json() : null).then(data => {
-   const rows: Product[] = data?.products || (Array.isArray(data?.data) ? data.data : data?.data?.products) || [];
-   const combo = rows.find(p => /(?:ar\s*clean|home\s*cleaning)/i.test(p.name || p.title || "") && /combo/i.test(p.name || p.title || "") && Number(p.selling_price ?? p.price) === 299);
-   if (combo?.product_id) setProduct(combo);
-  }).catch(() => undefined);
-  return () => controller.abort();
- }, []);
- useEffect(() => {
-  if (!cartOpen) return;
-  const previous = document.activeElement as HTMLElement | null;
-  const overflow = document.body.style.overflow;
-  document.body.style.overflow = "hidden"; drawer.current?.focus();
-  const keydown = (event: KeyboardEvent) => {
-   if (event.key === "Escape") setCartOpen(false);
-   if (event.key === "Tab") {
-    const items = drawer.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input');
-    if (!items?.length) return;
-    const first = items[0], last = items[items.length - 1];
-    if (event.shiftKey && (document.activeElement === first || document.activeElement === drawer.current)) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-   }
-  };
-  window.addEventListener("keydown", keydown);
-  return () => { document.body.style.overflow = overflow; window.removeEventListener("keydown", keydown); previous?.focus(); };
- }, [cartOpen]);
- function saveCart(next: number) { setCartQty(next); try { localStorage.setItem("ar_clean_combo_qty", String(next)); } catch { setMessage("Your cart is available for this visit. Browser storage is unavailable."); } }
- function addToCart() { saveCart(Math.min(20, cartQty + quantity)); setMessage(""); setCartOpen(true); }
- function buyNow(qty: number) {
-  if (!product?.product_id) { setMessage("Online ordering for this combo is being set up. Please contact support for availability."); return; }
-  if (Number(product.quantity || 0) < qty) { setMessage("This quantity is currently unavailable. Please contact support."); return; }
-  try { localStorage.setItem("buy_now_item", JSON.stringify({ product_id: product.product_id, title: "AR CLEAN Home Cleaning Combo Pack", qty, price: 299, mrp: 299, image: product.product_image?.[0] || IMAGE, color: "", size: "" })); window.location.assign("/checkout"); }
-  catch { setMessage("Please allow browser storage to continue to checkout."); }
- }
- const searchMatch = !query.trim() || /clean|combo|glass|dish|toilet|kitchen|bathroom|pack|ar/i.test(query);
- return <div className="clean-home" id="top">
-  <div className="clean-announcement"><span><Package size={15} /> Four everyday essentials</span><i /><span>One convenient combo</span><i /><span>₹299 per pack</span></div>
-  <header className="clean-header"><div className="clean-container clean-nav"><Brand /><nav aria-label="Main navigation" className={menuOpen ? "is-open" : ""}>{[["Home", "#top"], ["Shop", "#combo"], ["Combo Pack", "#inside"], ["About", "#about"], ["Contact", "/contact"]].map(([label, href], i) => <Link className={i === 0 ? "active" : ""} href={href} key={label} onClick={() => setMenuOpen(false)}>{label}</Link>)}</nav><form className="clean-search" role="search" onSubmit={e => { e.preventDefault(); setSearched(true); document.getElementById("inside")?.scrollIntoView({ behavior: "smooth" }); }}><button aria-label="Search products"><Search size={18} /></button><input aria-label="Search cleaning products" placeholder="Search products…" value={query} onChange={e => { setQuery(e.target.value); setSearched(false); }} /></form><div className="clean-nav-actions"><Link href="/profile" aria-label="Your account"><UserRound /></Link><button aria-label={`Open cart, ${cartQty} packs`} onClick={() => { setMessage(""); setCartOpen(true); }} className="clean-cart-button"><ShoppingCart /><span>{cartQty}</span></button><button className="clean-menu-button" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button></div></div></header>
-  <main>
-   <section className="clean-hero"><div className="clean-container clean-hero-grid"><div className="clean-hero-copy"><span className="clean-eyebrow"><span /> A LITTLE CARE. A CLEANER EVERYDAY.</span><h1>A cleaner home,<br />made <span className="clean-underline">simple.</span></h1><p>A complete home cleaning combo with four everyday essentials for your kitchen, glass, bathroom and general cleaning.</p><div className="clean-hero-price">₹299</div><div className="clean-hero-buttons"><a className="clean-button navy" href="#combo"><ShoppingCart size={21} /> Shop the Combo <ArrowRight size={18} /></a><a className="clean-button outline" href="#inside">Explore What’s Inside</a></div><span className="clean-small-note">4 essentials. 1 pack. Everyday sorted.</span></div><div className="clean-hero-art"><div className="clean-hero-orbit" /><img src={IMAGE} alt="AR CLEAN illustrative four-bottle cleaning combo packaging" fetchPriority="high" /><span className="clean-pack-tag"><Package size={17} /> THE COMPLETE HOME COMBO</span></div></div></section>
-   <section className="clean-container clean-benefits" aria-label="Combo benefits">{[{ icon: Layers3, a: "Four everyday", b: "essentials" }, { icon: Sparkles, a: "Simple daily", b: "cleaning" }, { icon: Package, a: "One convenient", b: "pack" }, { icon: Headphones, a: "Support", b: "when needed" }].map(({ icon: Icon, a, b }) => <div key={a}><Icon size={33} strokeWidth={1.5} /><span>{a}<br />{b}</span></div>)}</section>
-   <section id="inside" className="clean-container clean-inside"><div className="clean-section-heading"><span className="clean-eyebrow">MEET YOUR EVERYDAY ESSENTIALS</span><h2>Everything you need <span className="clean-underline">in one pack</span></h2><p>Four essentials, thoughtfully brought together for your home.</p></div>{searched && <p role="status" className="clean-search-status">{searchMatch ? "Found: Home Cleaning Combo Pack — includes all four essentials below." : "No matching products. Explore our home cleaning combo below."}<button onClick={() => { setQuery(""); setSearched(false); }}>Clear search</button></p>}<div className="clean-products">{contents.map((item, index) => <article className={`clean-product-card ${item.tone}`} key={item.name}><span className="clean-card-number">0{index + 1}</span><div className="clean-bottle-crop"><img src="/images/ar-clean-bottles.png" alt={`${item.name} packaging concept`} loading="lazy" style={{ left: `${-index * 90}px` }} /></div><h3>{item.name}</h3><strong>{item.size}</strong><p>{item.description}</p></article>)}</div><p className="clean-image-note">Packaging shown is illustrative. Refer to product labels for usage and ingredient details.</p></section>
-   <section className="clean-spaces" id="about"><div className="clean-container clean-spaces-grid"><div><span className="clean-eyebrow">EVERY CORNER, CONSIDERED</span><h2>Made for the <br />spaces you <br /><span className="clean-underline">live in.</span></h2><p>Everyday cleaning essentials for your kitchen, glass, bathroom and more.</p></div>{[{ name: "Kitchen Cleaning", image: "kitchen" }, { name: "Glass & Mirror Cleaning", image: "glass" }, { name: "Bathroom Cleaning", image: "bathroom" }].map(space => <a href="#combo" className="clean-space-card" key={space.name}><img src={`/images/ar-clean-${space.image}.jpg`} alt={`${space.name.split(" Cleaning")[0]} lifestyle interior`} loading="lazy" /><span>{space.name}<ArrowRight size={16} /></span></a>)}</div></section>
-   <section className="clean-container clean-featured" id="combo"><div className="clean-featured-photo"><img src={IMAGE} alt="The complete AR CLEAN home cleaning combo pack" loading="lazy" /><span>FOUR ESSENTIALS. ONE SIMPLE CHOICE.</span></div><div className="clean-featured-detail"><span className="clean-eyebrow">AR CLEAN</span><h2>Home Cleaning <br />Combo Pack</h2><p>4 Cleaning Essentials for Your Home</p><ul>{contents.map(item => <li key={item.name}><span><Check size={13} strokeWidth={3} /></span>{item.name} — {item.size}</li>)}</ul><a href="#inside" className="clean-text-link">A closer look at your essentials <ArrowRight size={15} /></a></div><div className="clean-purchase"><span className="clean-label">Combo price</span><div className="clean-price">₹299</div><span className="clean-label">Quantity</span><Qty value={quantity} onChange={setQuantity} /><button className="clean-button yellow" onClick={addToCart}><ShoppingCart size={20} /> Add to Cart</button><button className="clean-button navy" onClick={() => buyNow(quantity)}><Zap size={19} fill="currentColor" /> Buy Now</button><span className="clean-purchase-note">Four essentials in every combo pack</span>{message && !cartOpen && <p role="status" className="clean-message">{message} <Link href="/contact">Contact support →</Link></p>}</div></section>
-   <section className="clean-container clean-how"><div className="clean-section-heading"><h2>How It <span className="clean-underline">Works</span></h2></div><div className="clean-steps">{[{ icon: ShoppingCart, title: "1. Choose Your Combo", text: "Select the AR CLEAN Home Cleaning Combo Pack." }, { icon: ClipboardList, title: "2. Place Your Order", text: "Add to cart, proceed to checkout and complete your order." }, { icon: House, title: "3. Care for Your Home", text: "Use your four essentials as directed on each product label." }].map(({ icon: Icon, title, text }, i) => <div className="clean-step" key={title}><span className="clean-step-icon"><Icon size={34} strokeWidth={1.4} /></span><div><h3>{title}</h3><p>{text}</p></div>{i < 2 && <ArrowRight className="clean-step-arrow" size={26} />}</div>)}</div></section>
-   <section className="clean-faq" id="faq"><div className="clean-container clean-faq-grid"><div><span className="clean-pill">FAQs</span><h2>Frequently<br />Asked Questions</h2><p>Have a question? Find quick<br />answers here.</p><Link href="/contact" className="clean-text-link">We’re here to help <ArrowRight size={15} /></Link></div><div className="clean-questions">{faqs.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={19} /></summary><p>{answer}{question.startsWith("Can") && <> <Link href="/return-policy">Read the return policy.</Link></>}{question.startsWith("How long") && <> <Link href="/shipping-info">Shipping information.</Link></>}</p></details>)}</div></div></section>
-  </main>
-  <footer className="clean-footer"><div className="clean-container clean-footer-grid"><div className="clean-footer-brand"><Brand /><p>Everyday cleaning essentials for<br />a cleaner, fresher and more<br />comfortable home.</p><span className="clean-footer-caption">A little care goes a long way.</span></div><div><h3>Shop</h3><a href="#inside">All Essentials</a><a href="#combo">Combo Pack</a><a href="#inside">What’s Inside</a></div><div><h3>Help</h3><a href="#faq">FAQs</a><Link href="/orders">Track Order</Link><Link href="/return-policy">Returns & Replacements</Link><Link href="/contact">Customer Support</Link></div><div><h3>Company</h3><a href="#about">About AR CLEAN</a><Link href="/contact">Contact Us</Link><Link href="/shipping-info">Shipping Information</Link></div><div className="clean-newsletter"><h3>Stay in Touch</h3><p>Updates, offers and everyday cleaning tips.</p><div className="clean-newsletter-field"><input type="email" aria-label="Newsletter email address — signup coming soon" placeholder="Enter your email address" disabled /><button type="button" disabled aria-label="Newsletter signup coming soon"><ArrowRight size={19} /></button></div><small>Newsletter signup is coming soon. <Link href="/contact">Contact us</Link></small></div></div><div className="clean-container clean-footer-bottom"><span>© {new Date().getFullYear()} AR CLEAN. All rights reserved.</span><div><Link href="/privacy-policy">Privacy Policy</Link><Link href="/terms-and-conditions">Terms & Conditions</Link></div></div></footer>
-  {cartOpen && <div className="clean-cart-overlay" onClick={() => setCartOpen(false)}><div className="clean-cart-drawer" role="dialog" aria-modal="true" aria-labelledby="clean-cart-title" tabIndex={-1} ref={drawer} data-lenis-prevent onClick={e => e.stopPropagation()}><div className="clean-cart-heading"><h2 id="clean-cart-title">Your Cart <span>({cartQty})</span></h2><button aria-label="Close cart" onClick={() => setCartOpen(false)}><X /></button></div>{cartQty > 0 ? <><img className="clean-cart-image" src={IMAGE} alt="AR CLEAN combo pack" /><span className="clean-eyebrow">AR CLEAN</span><h3>Home Cleaning Combo Pack</h3><p>4 cleaning essentials · ₹299 per pack</p><div className="clean-cart-edit"><Qty value={cartQty} onChange={saveCart} /><button className="clean-text-link" onClick={() => { saveCart(0); setMessage(""); }}>Remove</button></div><div className="clean-cart-total"><span>Subtotal</span><strong>₹{(cartQty * 299).toLocaleString("en-IN")}</strong></div><p className="clean-cart-note">Shipping and any applicable charges are confirmed at checkout.</p><button className="clean-button yellow" onClick={() => buyNow(cartQty)}>Proceed to Checkout <ArrowRight size={18} /></button></> : <div className="clean-empty-cart"><ShoppingCart size={48} strokeWidth={1.2} /><h3>Your everyday essentials await.</h3><p>Start with one simple combo.</p><button className="clean-button yellow" onClick={() => { setCartOpen(false); document.getElementById("combo")?.scrollIntoView({ behavior: "smooth" }); }}>Explore the Combo <ArrowRight size={18} /></button></div>}{message && <p role="status" className="clean-message">{message} <Link href="/contact">Contact support →</Link></p>}<button className="clean-continue" onClick={() => setCartOpen(false)}>Continue shopping</button></div></div>}
- </div>;
+  return <main className="ar-home">
+    <section className="ar-hero">
+      <div className="ar-container ar-hero-grid">
+        <div className="ar-hero-copy">
+          <span className="ar-eyebrow"><span /> FOUR ESSENTIALS. ONE SIMPLE CHOICE.</span>
+          <h1>A cleaner home,<br />made <span className="ar-underline">simple.</span></h1>
+          <p>Meet your everyday cleaning combo. Four essentials for your kitchen, glass, bathroom and home — together in one convenient pack.</p>
+          <div className="ar-hero-price"><strong>₹299</strong><span>the complete<br />4-product combo</span></div>
+          <div className="ar-hero-actions"><Link href="/product" className="ar-button ar-button-yellow"><ShoppingCart size={20} /> Shop the Combo <ArrowRight size={18} /></Link><a href="#inside" className="ar-button ar-button-outline">Explore What’s Inside</a></div>
+          <span className="ar-hero-caption">Your daily essentials, all in one place.</span>
+        </div>
+        <div className="ar-hero-photo"><ComboImage eager /><span className="ar-photo-caption">THE ORIGINAL AR CLEAN COMBO</span></div>
+      </div>
+    </section>
+    <section className="ar-container ar-benefits" aria-label="Why choose the combo">
+      {[{ Icon: Layers3, a: "Four everyday", b: "essentials" }, { Icon: Sparkles, a: "A simple daily", b: "routine" }, { Icon: Package, a: "One convenient", b: "combo pack" }, { Icon: Headphones, a: "Help when", b: "you need it" }].map(({ Icon, a, b }) => <div key={a}><Icon size={30} strokeWidth={1.5} /><span>{a}<br />{b}</span></div>)}
+    </section>
+    <section className="ar-container ar-section" id="inside">
+      <div className="ar-section-heading"><span className="ar-eyebrow">GET TO KNOW YOUR COMBO</span><h2>Everything you need.<br className="ar-mobile-break" /> <span className="ar-underline">One pack.</span></h2><p>Four dedicated essentials for the spaces you use every day.</p></div>
+      <ComboContents />
+      <p className="ar-section-note">Each combo includes one bottle of every product shown. Products are sold together as one pack.</p>
+    </section>
+    <section className="ar-spaces"><div className="ar-container ar-spaces-grid">
+      <div><span className="ar-eyebrow">FOR THE HOME YOU LIVE IN</span><h2>A little care.<br /><span className="ar-underline">Every corner.</span></h2><p>A dedicated essential for each part of your everyday routine.</p></div>
+      {[{ Icon: Utensils, title: "In the kitchen", text: "Dish wash liquid for your daily dishwashing routine." }, { Icon: GlassWater, title: "Glass & mirrors", text: "A dedicated glass cleaner in a handy spray bottle." }, { Icon: Droplets, title: "In the bathroom", text: "Toilet cleaner with an angled-neck bottle." }].map(({ Icon, title, text }) => <article key={title}><span className="ar-space-icon"><Icon size={32} strokeWidth={1.4} /></span><h3>{title}</h3><p>{text}</p><Link href="/product#usage">Explore the essentials <ArrowRight size={15} /></Link></article>)}
+    </div></section>
+    <section className="ar-container ar-section ar-featured" id="combo">
+      <Link href="/product" className="ar-featured-photo" aria-label="View AR CLEAN combo details"><ComboImage sizes="(max-width: 760px) 90vw, 34vw" /></Link>
+      <div className="ar-featured-copy"><span className="ar-eyebrow">AR CLEAN · THE EVERYDAY COMBO</span><h2>One pack.<br />Four home essentials.</h2><p>A simpler way to bring your everyday cleaning essentials together.</p><ul className="ar-checklist">{comboContents.map(item => <li key={item.name}><Check size={16} /><span>{item.name}<strong>{item.size}</strong></span></li>)}</ul><Link href="/product" className="ar-text-link">View complete product details <ArrowRight size={16} /></Link></div>
+      <ComboPurchase />
+    </section>
+    <section className="ar-container ar-section ar-how"><div className="ar-section-heading"><span className="ar-eyebrow">THREE SIMPLE STEPS</span><h2>From your cart to <span className="ar-underline">your home.</span></h2></div><div className="ar-steps">{[{ Icon: ShoppingCart, title: "01. Choose your combo", text: "Select how many complete packs you need." }, { Icon: ClipboardList, title: "02. Place your order", text: "Review your cart, add your address and check out." }, { Icon: House, title: "03. Make it your routine", text: "Follow the directions on each bottle before use." }].map(({ Icon, title, text }) => <article key={title}><span><Icon size={30} strokeWidth={1.5} /></span><div><h3>{title}</h3><p>{text}</p></div></article>)}</div></section>
+    <section className="ar-faq-section"><div className="ar-container ar-faq-grid"><div><span className="ar-eyebrow">A FEW THINGS TO KNOW</span><h2>Good questions.<br /><span className="ar-underline">Clear answers.</span></h2><p>Get to know your combo before you order.</p><Link href="/contact" className="ar-text-link">Ask us anything <ArrowRight size={16} /></Link></div><ComboFAQs /></div></section>
+  </main>;
 }
-
-
-
-

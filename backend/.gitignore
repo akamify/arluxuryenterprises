@@ -1,4 +1,21 @@
+# Dependencies
 node_modules/
+.npm-cache/
+
+# Environment files
 .env
+.env.*
+!.env.example
+
+# Build files
+.next/
+out/
+dist/
+build/
+
+# Logs
+*.log
+
+# System files
 .DS_Store
-.env.local
+Thumbs.db

@@ -55,7 +55,7 @@ export async function generateMetadata({
     if (!productId) {
         return {
             title: "Product",
-            description: "Explore thoughtful wellness products from Jeevan Wellness.",
+            description: "Explore the complete home cleaning combo pack from AR CLEAN.",
         };
     }
 
@@ -64,7 +64,7 @@ export async function generateMetadata({
     if (!product) {
         return {
             title: "Product",
-            description: "Explore thoughtful wellness products from Jeevan Wellness.",
+            description: "Explore the complete home cleaning combo pack from AR CLEAN.",
         };
     }
 

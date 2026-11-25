@@ -18,8 +18,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const reason = params?.reason || "Payment could not be completed.";
   const title = orderId ? `Payment Failed for Order #${orderId}` : "Payment Failed";
   const description = orderId
-    ? `Payment for Jeevan Wellness order #${orderId} failed. Reason: ${reason}`
-    : `Jeevan Wellness payment failed. Reason: ${reason}`;
+    ? `Payment for AR CLEAN order #${orderId} failed. Reason: ${reason}`
+    : `AR CLEAN payment failed. Reason: ${reason}`;
 
   return {
     title,

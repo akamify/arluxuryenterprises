@@ -1,8 +1,7 @@
 "use client";
 
-import { CreditCard, RotateCcw, ShoppingBag } from "lucide-react";
+import { CircleAlert, CreditCard, RotateCcw, ShoppingBag } from "lucide-react";
 import Link from "next/link";
-import LottieAnimation from "../components/LottieAnimation";
 
 const formatOrderId = (value?: string) => {
   if (!value) return "";
@@ -20,17 +19,11 @@ export default function OrderFailedClient({
   const orderId = formatOrderId(orderIdRaw);
 
   return (
-    <main className="flex min-h-[calc(100vh-2rem)] items-center justify-center bg-[#faf4f2] px-4 py-10 text-[#24322b] sm:px-6">
+    <main className="flex min-h-[calc(100vh-2rem)] items-center justify-center bg-[#faf4f2] px-4 py-10 text-[#0b234b] sm:px-6">
       <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-[#edd8d1] bg-white text-center shadow-[0_24px_80px_rgba(125,47,35,0.10)]">
         <div className="bg-[#7d2f23] px-6 py-8 text-white sm:px-10">
           <div className="mx-auto grid h-32 w-32 place-items-center rounded-full bg-white/10 sm:h-40 sm:w-40">
-            <LottieAnimation
-              src="/lottie/order-failed.json"
-              label="Order failed animation"
-              className="h-full w-full"
-              loop
-              color="#dc2626"
-            />
+            <CircleAlert size={64} strokeWidth={1.3} aria-hidden="true" />
           </div>
           <div className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-[#ffd8ca]">Action needed</div>
         </div>
@@ -45,7 +38,7 @@ export default function OrderFailedClient({
           {orderId ? (
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
               <span className="text-[var(--muted)]">Reference ID</span>{" "}
-              <span className="font-bold text-[#24322b]">#{orderId}</span>
+              <span className="font-bold text-[#0b234b]">#{orderId}</span>
             </div>
           ) : null}
 

@@ -50,9 +50,9 @@ export default function PolicyPage({ title, intro, sections, updated }: Props) {
         <h2 className="font-semibold">Need help?</h2>
         <div className="mt-3 grid gap-1 text-[var(--muted)]">
           <p>{settings.storeName}</p>
-          <a className="underline underline-offset-4" href={`mailto:${settings.supportEmail}`}>
+          {settings.supportEmail && <a className="underline underline-offset-4" href={`mailto:${settings.supportEmail}`}>
             {settings.supportEmail}
-          </a>
+          </a>}
           <a className="underline underline-offset-4" href={`tel:${settings.supportPhone}`}>
             {settings.supportPhone}
           </a>

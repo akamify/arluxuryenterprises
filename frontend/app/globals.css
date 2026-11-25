@@ -1,25 +1,28 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
   --bg: #ffffff;
   --panel: #ffffff;
   --panel-soft: #f8f8f8;
-  --ink: #0a0a0a;
-  --muted: #4d4d4d;
-  --accent: #0a0a0a;
+  --ink: #0b234b;
+  --muted: #5c6e87;
+  --accent: #0b234b;
   --accent-soft: rgba(0, 0, 0, 0.06);
-  --brand-green: #0c5019;
+  --brand-green: #0b234b;
 
-  /* Lumina / Jeevan design system */
-  --bg-warm: #fafaf2;
-  --surface-soft: #f6faf4;
-  --surface-muted: #eaf3e8;
+  /* Shared storefront tokens */
+  --bg-warm: #ffffff;
+  --surface-soft: #f0f6ff;
+  --surface-muted: #e8f2ff;
   --surface-container: #eeeee6;
   --surface-container-low: #f4f4ec;
   --outline-variant: #c0c9bb;
-  --primary-deep: #00370c;
+  --primary-deep: #0b234b;
   --on-surface-variant: #41493e;
 
+  --font-manrope: Arial, Helvetica, sans-serif;
+  --font-bodoni: Arial, Helvetica, sans-serif;
+  --font-geist-mono: ui-monospace, monospace;
   --font-body: var(--font-manrope);
   --font-display: var(--font-bodoni);
   --font-code: var(--font-geist-mono);

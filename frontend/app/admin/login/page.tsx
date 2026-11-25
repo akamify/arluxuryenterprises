@@ -51,7 +51,7 @@ export default function AdminLoginPage() {
         onSubmit={login}
       >
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-          Jeevan Wellness Admin
+          AR CLEAN Admin
         </p>
         <h1 className="mt-2 text-3xl font-semibold text-slate-950">Admin sign in</h1>
         <p className="mt-2 text-sm text-slate-500">

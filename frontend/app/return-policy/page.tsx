@@ -5,7 +5,7 @@ export default function ReturnPolicyPage() {
   return (
     <PolicyPage
       title="Returns and Exchange Policy"
-      intro="Jeevan Wellness products are non-returnable and cannot be exchanged after delivery."
+      intro="AR CLEAN products are non-returnable and cannot be exchanged after delivery."
       sections={returnSections}
       updated={policyUpdated}
     />
