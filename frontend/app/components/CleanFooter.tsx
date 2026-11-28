@@ -1,7 +1,7 @@
-﻿import Link from "next/link";
+import Link from "next/link";
+import ComboPrice from "./ComboPrice";
 import { ArrowRight, ArrowUp, Headphones, Package } from "lucide-react";
 import { CleanBrand } from "./CleanHeader";
-import { COMBO } from "../lib/combo";
 
 const shopLinks = [
   { href: "/product", label: "The Combo Pack" },
@@ -27,7 +27,7 @@ export default function CleanFooter() {
           <p>Four everyday cleaning essentials, thoughtfully brought together.</p>
         </div>
         <div className="ar-footer-invite-action">
-          <div className="ar-footer-price"><span>THE COMPLETE PACK</span><strong>₹{COMBO.price}</strong><small>4 essentials included</small></div>
+          <div className="ar-footer-price"><span>THE COMPLETE PACK</span><strong><ComboPrice /></strong><small>4 essentials included</small></div>
           <Link href="/product" className="ar-button ar-button-navy">Meet Your Combo <ArrowRight size={18} /></Link>
         </div>
       </section>

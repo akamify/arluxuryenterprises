@@ -1,13 +1,12 @@
 export const COMBO = {
   name: "Home Cleaning Combo Pack",
   brand: "AR CLEAN",
-  price: 299,
   image: "/images/ar-clean-pack-800.webp",
   thumbnail: "/images/ar-clean-pack-480.webp",
   href: "/product",
   cartKey: "ar_clean_combo_qty",
   maxQuantity: 20,
-  description: "Four everyday cleaning essentials for your kitchen, glass, bathroom and home. One convenient combo pack for ₹299.",
+  description: "Four everyday cleaning essentials for your kitchen, glass, bathroom and home, together in one convenient combo pack.",
 } as const;
 
 export const comboContents = [
@@ -18,7 +17,7 @@ export const comboContents = [
 ] as const;
 
 export const comboFAQs = [
-  { q: "What is included in the ₹299 combo?", a: "One Floor Cleaner Concentrate (100 ml), one Glass Cleaner (250 ml), one Dish Wash Liquid (250 ml) and one Toilet Cleaner (250 ml). The four products are sold together as one combo pack." },
+  { q: "What is included in the combo?", a: "One Floor Cleaner Concentrate (100 ml), one Glass Cleaner (250 ml), one Dish Wash Liquid (250 ml) and one Toilet Cleaner (250 ml). The four products are sold together as one combo pack." },
   { q: "Can I buy the products separately?", a: "This website currently offers one complete combo pack. The four bottles are included together, and the quantity selector changes the number of complete packs." },
   { q: "How should I use the products?", a: "Read the instructions and precautions on each bottle. Follow the recommended dilution where applicable, test surface compatibility, keep away from children, and never mix cleaning products." },
   { q: "Where can I find ingredient information?", a: "Ingredient and usage information is printed on the individual bottles. Contact us if you need clarification before placing an order." },
@@ -28,6 +27,7 @@ export const comboFAQs = [
 
 export type ComboProduct = {
   product_id: number | string;
+  sku?: string;
   name?: string;
   title?: string;
   price?: number;
@@ -35,11 +35,20 @@ export type ComboProduct = {
   quantity?: number;
 };
 
+export function comboPrice(product: Partial<ComboProduct>): number | null {
+  const price = Number(product.selling_price ?? product.price);
+  return Number.isFinite(price) && price > 0 ? price : null;
+}
+
+export function formatComboPrice(price: number | null, quantity = 1) {
+  return price === null ? "—" : `₹${(price * quantity).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+}
+
 export function isComboProduct(product: Partial<ComboProduct>): product is ComboProduct {
   if (!product || typeof product !== "object") return false;
   const name = product.name || product.title || "";
-  return Boolean(product.product_id) && /(?:ar\s*clean|home\s*cleaning|cleaning)/i.test(name)
-    && /combo|pack/i.test(name) && Number(product.selling_price ?? product.price) === COMBO.price;
+  return Boolean(product.product_id) && (product.sku === "AR-CLEAN-COMBO" || (/(?:ar\s*clean|home\s*cleaning|cleaning)/i.test(name)
+    && /combo|pack/i.test(name))) && comboPrice(product) !== null;
 }
 
 export function clampQuantity(value: number) {

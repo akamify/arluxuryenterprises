@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
+import ComboPrice from "./ComboPrice";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronRight, Headphones, Menu, Package, ShoppingCart, UserRound, X } from "lucide-react";
@@ -58,7 +59,7 @@ export default function CleanHeader() {
 
   return <>
     <div className="ar-announcement"><div className="ar-container ar-announcement-inner">
-      <span><Package size={14} aria-hidden="true" /> Four everyday essentials. <strong>One ₹299 combo.</strong></span>
+      <span><Package size={14} aria-hidden="true" /> Four everyday essentials. <strong>One <ComboPrice /> combo.</strong></span>
       <Link href="/orders">Track your order <ArrowUpRight size={12} /></Link>
     </div></div>
     <header className="ar-header"><div className="ar-container ar-header-inner">
@@ -86,7 +87,7 @@ export default function CleanHeader() {
         <Link href="/product" className="ar-mobile-combo" onClick={closeMenu}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={COMBO.thumbnail} alt="AR CLEAN four-product combo pack" width={90} height={90} />
-          <span><small>FOUR ESSENTIALS. ONE PACK.</small><strong>Meet your everyday combo.</strong><b>₹299 <ArrowRight size={17} /></b></span>
+          <span><small>FOUR ESSENTIALS. ONE PACK.</small><strong>Meet your everyday combo.</strong><b><ComboPrice /> <ArrowRight size={17} /></b></span>
         </Link>
         <div className="ar-mobile-quick-links"><Link href="/profile" onClick={closeMenu}><UserRound size={18} /> My Account</Link><Link href="/orders" onClick={closeMenu}><Package size={18} /> My Orders</Link></div>
       </div>

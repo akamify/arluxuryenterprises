@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import Link from "next/link";
+import ComboPrice from "../../components/ComboPrice";
 import { ArrowRight, Check, ClipboardList, Headphones, House, Layers3, Package, ShoppingCart, Sparkles } from "lucide-react";
 import ComboImage from "../../components/ComboImage";
 import ComboContents from "../../components/ComboContents";
@@ -16,7 +17,7 @@ export default function CleanHomepage() {
           <span className="ar-eyebrow"><span /> FOUR ESSENTIALS. ONE SIMPLE CHOICE.</span>
           <h1 id="home-hero-title">A cleaner home,<br />made <span className="ar-underline">simple.</span></h1>
           <p>A complete home cleaning combo with four everyday essentials for your kitchen, glass, bathroom and general cleaning.</p>
-          <div className="ar-hero-price"><strong>₹299</strong><span>the complete<br />4-product combo</span></div>
+          <div className="ar-hero-price"><strong><ComboPrice /></strong><span>the complete<br />4-product combo</span></div>
           <div className="ar-hero-actions"><Link href="/product" className="ar-button ar-button-navy"><ShoppingCart size={20} /> Shop the Combo <ArrowRight size={18} /></Link><a href="#inside" className="ar-button ar-button-outline">Explore What’s Inside</a></div>
           <span className="ar-hero-caption">Your daily essentials, all in one place.</span>
         </div>

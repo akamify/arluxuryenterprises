@@ -11,7 +11,7 @@ export default function ComboImage({ className, eager = false, sizes = "(max-wid
       src={COMBO.image}
       srcSet="/images/ar-clean-pack-480.webp 480w, /images/ar-clean-pack-800.webp 800w, /images/ar-clean-pack-1200.webp 1200w"
       sizes={sizes}
-      alt="AR CLEAN Combo Pack: cleaning concentrate, glass cleaner, dish wash liquid and toilet cleaner — ₹299"
+      alt="AR CLEAN Combo Pack: cleaning concentrate, glass cleaner, dish wash liquid and toilet cleaner"
       width={1254}
       height={1254}
       loading={eager ? "eager" : "lazy"}

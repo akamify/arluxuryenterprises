@@ -9,7 +9,7 @@ import AddressPanel from "../profile/components/addresses/AddressPanel";
 import { AddressItem, AddressPayload } from "../profile/components/addresses/types";
 import { getUserEmail, getUserToken } from "../utils/auth";
 import { trackInitiateCheckout } from "../utils/metaPixel";
-import { COMBO, isComboProduct } from "../lib/combo";
+import { COMBO, comboPrice, isComboProduct } from "../lib/combo";
 
 const API_BASE = "/api/user";
 
@@ -111,12 +111,24 @@ export default function CheckoutPage() {
             current || fallbackAddressId,
           );
         }
+        // Stored cart prices are snapshots. Refresh from the catalog before displaying totals.
+        const selectedItems: CartItem[] = buyNowItem ? [buyNowItem] : (cartJson.items || []).filter((item: CartItem) => isComboProduct(item));
+        const currentItems = await Promise.all(selectedItems.map(async item => {
+          const response = await fetch(`${API_BASE}/get-product-byid/${encodeURIComponent(String(item.product_id))}`, { cache: "no-store" });
+          if (!response.ok) throw new Error("This combo is no longer available. Please review your cart.");
+          const payload = await response.json();
+          const product = payload.data?.[0];
+          if (!isComboProduct(product)) throw new Error("This combo is no longer available. Please review your cart.");
+          const price = comboPrice(product)!;
+          return { ...item, price, mrp: price };
+        }));
         if (buyNowItem) {
           setIsBuyNow(true);
-          setCartItems([buyNowItem]);
+          setCartItems(currentItems);
+          localStorage.setItem("buy_now_item", JSON.stringify(currentItems[0]));
         } else {
           setIsBuyNow(false);
-          setCartItems((cartJson.items || []).filter((item: CartItem) => isComboProduct(item)));
+          setCartItems(currentItems);
         }
       } catch (error: unknown) {
         setError(error instanceof Error ? error.message : "Failed to load checkout data");

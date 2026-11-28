@@ -128,6 +128,20 @@ test('admin can save the single-image combo at the real undiscounted price throu
   assert.equal(upload.status, 415);
 });
 
+test('Razorpay order creation uses an updated catalog price instead of a stale client amount', async () => {
+  const original = await Product.findOne({ product_id: 1 }).lean();
+  try {
+    await Product.updateOne({ product_id: 1 }, { $set: { selling_price: 349.5, quantity: 10 } });
+    const response = await api('user/create-order', { token: 'alice-session', body: checkout(undefined, { payment_method: 'RAZORPAY' }) });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.amount, 34950);
+    assert.equal(data.order.amount, 34950);
+  } finally {
+    await Product.updateOne({ product_id: 1 }, { $set: { selling_price: original.selling_price, quantity: original.quantity } });
+  }
+});
+
 test('COD uses saved price, decrements stock once, and isolates order/invoice access', async () => {
   const key = crypto.randomUUID();
   const response = await api('user/create-order', { token: 'alice-session', body: checkout(key, { email: 'bob@example.invalid' }) });

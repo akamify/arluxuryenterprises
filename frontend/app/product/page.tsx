@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Package } from "lucide-react";
 import ComboImage from "../components/ComboImage";
@@ -7,7 +7,7 @@ import ComboFAQs from "../components/ComboFAQs";
 import ComboPurchase from "../components/ComboPurchase";
 import { COMBO, comboContents } from "../lib/combo";
 
-export const metadata: Metadata = { title: "Home Cleaning Combo Pack — ₹299", description: COMBO.description, alternates: { canonical: "/product" }, openGraph: { title: "AR CLEAN Combo Pack — ₹299", description: COMBO.description, images: [{ url: COMBO.image, width: 800, height: 800, alt: "AR CLEAN original four-product combo pack" }] } };
+export const metadata: Metadata = { title: "Home Cleaning Combo Pack", description: COMBO.description, alternates: { canonical: "/product" }, openGraph: { title: "AR CLEAN Combo Pack", description: COMBO.description, images: [{ url: COMBO.image, width: 800, height: 800, alt: "AR CLEAN original four-product combo pack" }] } };
 export default function ProductPage() {
   return <main className="ar-product-page">
     <div className="ar-container"><nav className="ar-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span aria-current="page">Combo Pack</span></nav>
