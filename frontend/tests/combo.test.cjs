@@ -13,7 +13,7 @@ const { COMBO, comboContents, clampQuantity, isComboProduct } = comboModule.expo
 test('one combo contains the four supplied bottle quantities at the actual price', () => {
   assert.equal(COMBO.price, 299);
   assert.deepEqual(comboContents.map(p => [p.name, p.size]), [
-    ['Cleaning Concentrate', '100 ml'], ['Glass Cleaner', '250 ml'],
+    ['Floor Cleaner Concentrate', '100 ml'], ['Glass Cleaner', '250 ml'],
     ['Dish Wash Liquid', '250 ml'], ['Toilet Cleaner', '250 ml'],
   ]);
 });

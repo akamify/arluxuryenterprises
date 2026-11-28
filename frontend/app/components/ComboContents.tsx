@@ -7,7 +7,7 @@ export default function ComboContents({ detailed = false }: { detailed?: boolean
       <svg viewBox={item.crop} className="ar-bottle" role="img" aria-label={`${item.name}, ${item.size}, from the supplied combo image`}>
         <defs><clipPath id={`ar-bottle-${index}`}>
           {index === 1
-            ? <polygon points="310,385 610,385 610,625 570,625 570,1125 310,1125" />
+            ? <polygon points="350,410 620,410 620,600 592,600 592,1050 350,1050" />
             : <rect x={item.crop.split(" ")[0]} y={item.crop.split(" ")[1]} width={item.crop.split(" ")[2]} height={item.crop.split(" ")[3]} />}
         </clipPath></defs>
         <image href={COMBO.image} width="1254" height="1254" clipPath={`url(#ar-bottle-${index})`} />

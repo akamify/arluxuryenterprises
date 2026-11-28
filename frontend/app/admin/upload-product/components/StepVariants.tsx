@@ -1,4 +1,5 @@
 "use client";
+import AdminModal from "../../components/AdminModal";
 
 import { useState } from "react";
 import { AlertCircle, GripVertical, ImagePlus, Maximize2, Trash2, UploadCloud, Video, X } from "lucide-react";
@@ -104,7 +105,7 @@ export default function StepVariants({ variants, setVariants, sku, setSku, uploa
         <div className="border-b border-black/10 bg-slate-50 px-4 py-4 sm:px-5">
           <h2 className="text-xl font-black tracking-[-0.03em] text-slate-950">Media, price and stock</h2>
           <p className="mt-1 max-w-xl text-sm font-medium leading-6 text-slate-500">
-            Upload one medicine product with 5-10 images, optional product video, SKU, pricing and stock.
+            Manage your cleaning combo with 1-10 product images, optional video, SKU, pricing and actual stock.
           </p>
         </div>
 
@@ -121,7 +122,7 @@ export default function StepVariants({ variants, setVariants, sku, setSku, uploa
           <div className="grid gap-3 md:grid-cols-4">
             <label className="grid gap-1.5">
               <span className="text-xs font-black text-slate-500">SKU</span>
-              <input className="h-11 rounded-[4px] border border-black/10 bg-white px-3 text-sm font-bold text-slate-950 outline-none transition focus:border-slate-950 focus:ring-4 focus:ring-slate-950/5" placeholder="MED-001" value={sku} onChange={(e) => setSku(e.target.value.toUpperCase())} />
+              <input className="h-11 rounded-[4px] border border-black/10 bg-white px-3 text-sm font-bold text-slate-950 outline-none transition focus:border-slate-950 focus:ring-4 focus:ring-slate-950/5" placeholder="AR-CLEAN-COMBO" value={sku} onChange={(e) => setSku(e.target.value.toUpperCase())} />
             </label>
             <label className="grid gap-1.5">
               <span className="text-xs font-black text-slate-500">MRP</span>
@@ -184,7 +185,7 @@ export default function StepVariants({ variants, setVariants, sku, setSku, uploa
                         <UploadCloud size={22} strokeWidth={2.4} />
                       </span>
                       <span className="mt-3 block text-sm font-black text-slate-950">Upload product images</span>
-                      <span className="mt-1 block text-xs font-semibold text-slate-500">Select 5-10 product images.</span>
+                      <span className="mt-1 block text-xs font-semibold text-slate-500">Select 1-10 product images.</span>
                     </span>
                     <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => onImagesChange(e.target.files)} />
                   </label>
@@ -276,7 +277,7 @@ export default function StepVariants({ variants, setVariants, sku, setSku, uploa
       </div>
 
       {preview ? (
-        <div className="fixed inset-0 z-[1000] grid place-items-center bg-black/85 p-4" onClick={() => setPreview(null)}>
+        <AdminModal label="Product media preview" onClose={() => setPreview(null)} busy={false} className="fixed inset-0 z-[1000] grid place-items-center bg-black/85 p-4">
           <div className="grid w-full max-w-5xl gap-3" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between gap-3 text-white">
               <p className="truncate rounded-full bg-white/10 px-3 py-2 text-sm font-bold">{preview.label}</p>
@@ -291,7 +292,7 @@ export default function StepVariants({ variants, setVariants, sku, setSku, uploa
               <video src={preview.src} controls autoPlay className="max-h-[82vh] w-full rounded-[4px] bg-black object-contain" />
             )}
           </div>
-        </div>
+        </AdminModal>
       ) : null}
     </section>
   );

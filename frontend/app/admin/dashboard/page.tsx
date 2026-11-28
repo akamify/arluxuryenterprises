@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useAdmin } from "../components/AdminContext";
+import { useAdminResource } from "../hooks/useAdminResource";
+import AdminNotice from "../components/AdminNotice";
 import { CircleDollarSign, Package, ShoppingCart, Star, Users, Warehouse } from "lucide-react";
 import AdminPageHeader from "../components/AdminPageHeader";
 import AdminStatusBadge from "../components/AdminStatusBadge";
 import { AdminErrorState, AdminLoadingState } from "../components/AdminStates";
-import { AdminApiError, adminApi } from "../lib/adminApi";
+
 import { formatInrFromPaise } from "../lib/money";
 
 type DashboardData = {
@@ -38,28 +41,13 @@ type DashboardData = {
 };
 
 export default function DashboardPage() {
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [error, setError] = useState("");
-  const load = () => {
-    setError("");
-    adminApi
-      .get<{ data: DashboardData }>("/dashboard")
-      .then((response) => setData(response.data))
-      .catch((requestError) =>
-        setError(requestError instanceof AdminApiError ? requestError.message : "Dashboard failed")
-      );
-  };
-  useEffect(() => {
-    adminApi
-      .get<{ data: DashboardData }>("/dashboard")
-      .then((response) => setData(response.data))
-      .catch((requestError) =>
-        setError(requestError instanceof AdminApiError ? requestError.message : "Dashboard failed")
-      );
-  }, []);
-
-  if (error) return <AdminErrorState message={error} retry={load} />;
-  if (!data) return <AdminLoadingState label="Loading dashboard..." />;
+  const admin = useAdmin();
+  const canOrders = admin?.role !== "CONTENT";
+  const canProducts = admin?.role !== "SUPPORT";
+  const {data:response,error,refresh:load}=useAdminResource<{data:DashboardData}>("/dashboard");
+  const data=response?.data;
+  if(error&&!data)return <AdminErrorState message={error} retry={load}/>;
+  if(!data)return <div className="grid gap-6"><AdminPageHeader title="Dashboard" description="Your store overview."/><AdminLoadingState label="Loading dashboard..."/></div>;
 
   const cards = [
     { label: "Total revenue", value: formatInrFromPaise(data.metrics.totalRevenue), icon: CircleDollarSign },
@@ -78,12 +66,14 @@ export default function DashboardPage() {
         title="Dashboard"
         description="Live commerce, customer, catalog, and administration overview."
       />
+      {error&&<AdminNotice error>{error}</AdminNotice>}
+      <section className="ar-admin-welcome"><div><span className="ar-admin-eyebrow">YOUR STORE, AT A GLANCE</span><h3>Welcome back{admin?.name ? ', '+admin.name.split(' ')[0] : ''}.</h3><p>Stay on top of orders, available packs and the customers who need your attention.</p></div><div className="ar-admin-welcome-actions">{canOrders&&<Link className="ar-admin-btn" href="/admin/orders">Manage orders</Link>}{canProducts&&<Link className="ar-admin-btn secondary" href="/admin/products">Manage combo</Link>}</div></section>
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(({ label, value, icon: Icon }) => (
-          <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" key={label}>
+          <article className="ar-admin-metric rounded-xl border border-slate-200 bg-white p-5 shadow-sm" key={label}>
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-sm">{label}</span>
-              <Icon size={18} />
+              <span className="ar-admin-metric-icon"><Icon size={18} /></span>
             </div>
             <p className="mt-3 text-2xl font-semibold text-slate-950">{value}</p>
           </article>
@@ -107,7 +97,7 @@ export default function DashboardPage() {
               <tbody>
                 {data.recentOrders.map((order) => (
                   <tr className="border-t border-slate-100" key={order._id}>
-                    <td className="px-5 py-3 font-medium">#{order.order_id || order._id}</td>
+                    <td className="px-5 py-3 font-medium">{canOrders?<Link className="ar-admin-text-link" href={"/admin/orders/"+(order.order_id||order._id)}>#{order.order_id||order._id}</Link>:"#"+(order.order_id||order._id)}</td>
                     <td className="px-5 py-3">{order.FullName || "Unknown"}</td>
                     <td className="px-5 py-3">{formatInrFromPaise(order.amount)}</td>
                     <td className="px-5 py-3"><AdminStatusBadge status={order.status} /></td>
@@ -129,6 +119,7 @@ export default function DashboardPage() {
           </div>
           <h3 className="mt-6 font-semibold">Recent admin activity</h3>
           <div className="mt-3 grid gap-3">
+            {!data.recentActivity.length&&<p className="ar-admin-muted">Activity appears here as your team manages the store.</p>}
             {data.recentActivity.map((item) => (
               <div key={item._id}>
                 <p className="text-sm font-medium">{item.action.replaceAll("_", " ")}</p>

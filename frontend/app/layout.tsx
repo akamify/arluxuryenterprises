@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   ...defaultMetadata,
   metadataBase: new URL(siteConfig.url),
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/brand-icon.svg" },
+  icons: { icon: "/images/ar-clean-icon.png", apple: "/images/ar-clean-logo-192.webp" },
   formatDetection: { telephone: true, email: true },
   verification: { google: [process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION, process.env.NEXT_PUBLIC_GOOGLE_MERCHANT_VERIFICATION].filter(Boolean) as string[] },
 };

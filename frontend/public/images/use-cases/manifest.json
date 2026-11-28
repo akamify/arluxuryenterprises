@@ -1,0 +1,33 @@
+{
+  "generator": "Built-in image_gen tool",
+  "type": "AI-generated contextual interior photographs, not product-performance demonstrations",
+  "assets": [
+    {
+      "name": "kitchen",
+      "source": "artifacts/use-cases/kitchen.png",
+      "web": [
+        "/images/use-cases/kitchen-512.webp",
+        "/images/use-cases/kitchen-900.webp"
+      ],
+      "prompt": "Use case: photorealistic-natural. Asset: lifestyle category photograph for AR CLEAN home cleaning ecommerce website. Create a premium realistic interior photograph, landscape 3:2 composition, of a spotless modern everyday Indian urban kitchen: warm white cabinetry, pale cream quartz countertop, dark charcoal lower cabinets, stainless sink and chrome faucet visible, small green indoor plant by a daylight window, understated jars and a wooden cutting board. Bright soft natural morning light, warm neutral and pale blue color harmony. Eye-level wide architectural photography with natural material textures. This is a contextual kitchen scene, not a product performance demonstration. No people, no cleaning bottles, no text, no logos, no watermark, no graphics, no border. Leave lower portion visually calm for a small HTML caption overlay."
+    },
+    {
+      "name": "glass",
+      "source": "artifacts/use-cases/glass.png",
+      "web": [
+        "/images/use-cases/glass-512.webp",
+        "/images/use-cases/glass-900.webp"
+      ],
+      "prompt": "Use case: photorealistic-natural. Asset: lifestyle category photograph for AR CLEAN home cleaning ecommerce website, matching a premium bright neutral kitchen and bathroom photo series. Create a realistic wide interior photograph, landscape 3:2 composition: beautiful full-height glass windows with slim dark metal frames and a glass door, a clean pale stone window ledge, soft white sheer curtain at one edge, natural green garden and trees visible outside, small leafy plant inside. Daylight and convincing subtle glass reflections; warm contemporary home, serene and lived-in but uncluttered. Focus on the glass and window surfaces, not a kitchen. Premium architectural photography with natural textures, soft cream, ice blue and green tones. Contextual lifestyle image, no performance claim. No people, cleaning bottles, text, logos, watermark or graphics. Lower portion calm for a small HTML caption overlay."
+    },
+    {
+      "name": "bathroom",
+      "source": "artifacts/use-cases/bathroom.png",
+      "web": [
+        "/images/use-cases/bathroom-512.webp",
+        "/images/use-cases/bathroom-900.webp"
+      ],
+      "prompt": "Use case: photorealistic-natural. Asset: lifestyle category photograph for AR CLEAN home cleaning ecommerce website, cohesive with premium daylight kitchen and glass-window interior photographs. Create a realistic landscape 3:2 interior photograph of a tasteful modern bathroom: white ceramic toilet clearly visible at the right, pale beige large-format stone tiles, white sink on a light oak floating vanity at the left, frameless mirror, small green plant and neatly folded white towel, glass shower partition subtly visible. Soft natural daylight, inviting cream and white tones, clean restrained everyday home styling. Architectural photography, physically correct scale, natural textures. Contextual room image, not a product-performance demonstration. No people, product bottles, text, logos, watermark, banners or borders. Leave lower portion visually calm for a small HTML caption overlay."
+    }
+  ]
+}

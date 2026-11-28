@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const adminCookieName = process.env.ADMIN_COOKIE_NAME || "admin_session";
+const adminCookieName = process.env.ADMIN_COOKIE_NAME || "arluxury_admin";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

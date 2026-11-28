@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Boxes,
   CircleDollarSign,
@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import AdminPageHeader from "../components/AdminPageHeader";
 import { AdminErrorState, AdminLoadingState } from "../components/AdminStates";
-import { AdminApiError, adminApi } from "../lib/adminApi";
+import { useAdminResource } from "../hooks/useAdminResource";
+import AdminNotice from "../components/AdminNotice";
 import {
   AnalyticsBarChart,
   AnalyticsEmptyState,
@@ -76,41 +77,8 @@ const dash = (value?: string | number | null) => (value === undefined || value =
 
 export default function AnalyticsPage() {
   const [range, setRange] = useState<RangeKey>("30d");
-  const [data, setData] = useState<AnalyticsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const load = useCallback(() => {
-    setLoading(true);
-    setError("");
-    adminApi
-      .get<{ data: AnalyticsData }>(`/analytics/summary?range=${range}`)
-      .then((response) => setData(response.data))
-      .catch((requestError) =>
-        setError(requestError instanceof AdminApiError ? requestError.message : "Analytics failed"),
-      )
-      .finally(() => setLoading(false));
-  }, [range]);
-
-  useEffect(() => {
-    let active = true;
-    adminApi
-      .get<{ data: AnalyticsData }>(`/analytics/summary?range=${range}`)
-      .then((response) => {
-        if (active) setData(response.data);
-      })
-      .catch((requestError) => {
-        if (active) {
-          setError(requestError instanceof AdminApiError ? requestError.message : "Analytics failed");
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [range]);
+  const {data:response,refreshing,error,refresh:load}=useAdminResource<{data:AnalyticsData}>("/analytics/summary?range="+range,{keepPreviousData:true});
+  const data=response?.data;
 
   const revenueOrders = useMemo(() => {
     const orderMap = new Map((data?.orderSeries || []).map((row) => [row.date, row.orders || 0]));
@@ -121,8 +89,8 @@ export default function AnalyticsPage() {
     }));
   }, [data]);
 
-  if (error) return <AdminErrorState message={error} retry={load} />;
-  if (loading || !data) return <AdminLoadingState label="Loading analytics..." />;
+  if (error && !data) return <AdminErrorState message={error} retry={load} />;
+  if (!data) return <div className="grid gap-6"><AdminPageHeader title="Analytics" description="Track sales, customers, products, and catalog performance."/><AdminLoadingState label="Loading analytics..."/></div>;
 
   const cards = [
     { label: "Total Revenue", value: formatInr(data.kpis.totalRevenue), icon: <CircleDollarSign size={18} /> },
@@ -150,25 +118,24 @@ export default function AnalyticsPage() {
             <select
               className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               value={range}
-              onChange={(event) => {
-                setLoading(true);
-                setError("");
-                setRange(event.target.value as RangeKey);
+              onChange={(event) => {                setRange(event.target.value as RangeKey);
               }}
             >
               {ranges.map((item) => (
                 <option key={item.value} value={item.value}>{item.label}</option>
               ))}
             </select>
-            <button className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-3 py-2 text-sm font-medium text-white" onClick={load}>
-              <RefreshCw size={16} />
+            <button className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-3 py-2 text-sm font-medium text-white" onClick={load} disabled={refreshing}>
+              <RefreshCw size={16} className={refreshing?"animate-spin":""} />
               Refresh
             </button>
           </div>
         }
       />
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {error&&<AdminNotice error>{error} Showing the last loaded {ranges.find(item=>item.value===data.range)?.label.toLowerCase()} report.</AdminNotice>}
+      {refreshing&&data.range!==range&&<p role="status" className="ar-admin-muted">Updating report... Showing {ranges.find(item=>item.value===data.range)?.label.toLowerCase()} until the new report is ready.</p>}
+      <section aria-busy={refreshing} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
           <AnalyticsKpiCard key={card.label} {...card} />
         ))}

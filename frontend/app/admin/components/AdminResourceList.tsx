@@ -1,7 +1,7 @@
 "use client";
 
 import { RefreshCcw, Search } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useAdminList } from "../hooks/useAdminList";
 import AdminPageHeader from "./AdminPageHeader";
 import AdminPagination from "./AdminPagination";
@@ -21,6 +21,8 @@ type Props<T> = {
   emptyLabel: string;
   action?: ReactNode;
   filters?: ReactNode;
+  refreshKey?: number;
+  filterOptions?: Array<{ name: string; label: string; options: string[] }>;
 };
 
 export default function AdminResourceList<T extends { _id?: string; id?: string }>({
@@ -31,13 +33,17 @@ export default function AdminResourceList<T extends { _id?: string; id?: string 
   emptyLabel,
   action,
   filters,
+  refreshKey = 0,
+  filterOptions = [],
 }: Props<T>) {
   const list = useAdminList<T>(endpoint);
+  const previous = useRef(refreshKey);
+  useEffect(() => { if (previous.current !== refreshKey) { previous.current = refreshKey; void list.refresh(); } }, [refreshKey, list.refresh]);
   return (
     <div className="grid gap-6">
       <AdminPageHeader title={title} description={description} action={action} />
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 md:flex-row md:items-center">
+      <section aria-busy={list.refreshing} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-col flex-wrap gap-3 border-b border-slate-200 p-4 md:flex-row md:items-center">
           <label className="flex min-w-64 flex-1 items-center gap-2 rounded-lg border border-slate-300 px-3 py-2">
             <Search size={16} className="text-slate-400" />
             <input
@@ -49,11 +55,13 @@ export default function AdminResourceList<T extends { _id?: string; id?: string 
             />
           </label>
           {filters}
+          {filterOptions.map(filter => <select key={filter.name} aria-label={filter.label} className="ar-admin-filter" value={String(list.filters[filter.name] || "")} onChange={event => list.updateFilters({ [filter.name]: event.target.value })}><option value="">{filter.label}</option>{filter.options.map(option => <option key={option} value={option}>{option.replaceAll("_", " ")}</option>)}</select>)}
           <button
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm"
             onClick={list.refresh}
+            disabled={list.refreshing}
           >
-            <RefreshCcw size={15} /> Refresh
+            <RefreshCcw size={15} className={list.refreshing ? "animate-spin" : ""} /> Refresh
           </button>
         </div>
         {list.loading ? (
@@ -63,7 +71,7 @@ export default function AdminResourceList<T extends { _id?: string; id?: string 
         ) : !list.items.length ? (
           <AdminEmptyState title={`No ${emptyLabel}`} description="Try changing the search or filters." />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto ar-admin-records">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
@@ -74,7 +82,7 @@ export default function AdminResourceList<T extends { _id?: string; id?: string 
                 {list.items.map((item, index) => (
                   <tr className="border-t border-slate-100" key={item._id || item.id || index}>
                     {columns.map((column) => (
-                      <td className="whitespace-nowrap px-4 py-3 text-slate-700" key={column.key}>
+                      <td data-label={column.label} className="whitespace-nowrap px-4 py-3 text-slate-700" key={column.key}>
                         {column.render(item)}
                       </td>
                     ))}

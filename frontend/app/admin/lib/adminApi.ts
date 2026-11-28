@@ -1,3 +1,5 @@
+import { adminResponseCache } from "./adminResponseCache";
+import { adminNetwork } from "./adminNetwork";
 export class AdminApiError extends Error {
   status: number;
 
@@ -31,6 +33,7 @@ const parseResponse = async <T>(response: Response): Promise<T> => {
 };
 
 export const adminApi = {
+  peek: <T>(path: string) => adminResponseCache.peek<T>(path),
   async request<T>(path: string, options: AdminRequestOptions = {}): Promise<T> {
     const headers = new Headers(options.headers);
     let body: BodyInit | undefined;
@@ -40,6 +43,9 @@ export const adminApi = {
       headers.set("Content-Type", "application/json");
       body = JSON.stringify(options.body);
     }
+    const requestGeneration = adminResponseCache.generation;
+    adminNetwork.start();
+    try {
     const response = await fetch(`/api/admin${path}`, {
       ...options,
       body,
@@ -47,6 +53,7 @@ export const adminApi = {
       credentials: "include",
       cache: options.cache || "no-store",
     });
+    if ([401, 403].includes(response.status)) adminResponseCache.clear();
     if (
       response.status === 401 &&
       options.redirectOnUnauthorized !== false &&
@@ -55,7 +62,11 @@ export const adminApi = {
       const next = `${window.location.pathname}${window.location.search}`;
       window.location.assign(`/admin/login?redirect=${encodeURIComponent(next)}`);
     }
-    return parseResponse<T>(response);
+    const payload = await parseResponse<T>(response);
+    if ((options.method || "GET") === "GET") adminResponseCache.put(path, payload, requestGeneration);
+    else adminResponseCache.clear();
+    return payload;
+    } finally { adminNetwork.finish(); }
   },
   get<T>(path: string, options?: AdminRequestOptions) {
     return this.request<T>(path, { ...options, method: "GET" });

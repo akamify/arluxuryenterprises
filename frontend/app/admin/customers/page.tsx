@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, RefreshCcw, Search } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import AdminPageHeader from "../components/AdminPageHeader";
 import AdminPagination from "../components/AdminPagination";
 import AdminStatusBadge from "../components/AdminStatusBadge";
@@ -43,7 +43,9 @@ export default function CustomersPage() {
   const [detailError, setDetailError] = useState("");
   const [statusUpdating, setStatusUpdating] = useState(false);
 
+  const customerRequest = useRef(0);
   const openCustomer = async (email: string) => {
+    const currentRequest = ++customerRequest.current;
     setSelectedEmail(email);
     setDetail(null);
     setDetailError("");
@@ -52,15 +54,17 @@ export default function CustomersPage() {
       const response = await adminApi.get<CustomerDetailResponse>(
         `/customers/${encodeURIComponent(email)}`,
       );
-      setDetail(response.data);
+      if (currentRequest === customerRequest.current) setDetail(response.data);
     } catch (error) {
-      setDetailError(error instanceof AdminApiError ? error.message : "Unable to load customer");
+      if (currentRequest === customerRequest.current) setDetailError(error instanceof AdminApiError ? error.message : "Unable to load customer");
     } finally {
-      setDetailLoading(false);
+      if (currentRequest === customerRequest.current) setDetailLoading(false);
     }
   };
 
   const closeCustomer = () => {
+    if (statusUpdating) return;
+    customerRequest.current++;
     setSelectedEmail("");
     setDetail(null);
     setDetailError("");
@@ -143,7 +147,7 @@ export default function CustomersPage() {
                     className="cursor-pointer transition hover:bg-slate-50"
                   >
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-950">{customer.name || "Unnamed"}</p>
+                      <button className="ar-admin-text-link text-left" aria-label={"Open customer "+customer.email} onClick={event=>{event.stopPropagation();void openCustomer(customer.email);}}>{customer.name || "Unnamed"}</button>
                       <p className="text-xs text-slate-500">{customer.email}</p>
                       <p className="text-xs text-slate-400">{customer.phone || "-"}</p>
                     </td>

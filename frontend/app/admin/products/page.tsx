@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import DraftProductsPanel from "../components/DraftProductsPanel";
 import AdminConfirmDialog from "../components/AdminConfirmDialog";
 import AdminPageHeader from "../components/AdminPageHeader";
 import AdminPagination from "../components/AdminPagination";
@@ -62,7 +63,10 @@ export default function ProductsPage() {
     void loadLimits();
   }, []);
 
+  const [statusBusy, setStatusBusy] = useState<number | null>(null);
   const updateStatus = async (product: Product) => {
+    if (statusBusy !== null) return;
+    setStatusBusy(product.product_id);
     setMessage("");
 
     try {
@@ -237,7 +241,7 @@ export default function ProductsPage() {
                     <td className="whitespace-nowrap px-4 py-3 align-middle">
                       <button
                         className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                        onClick={() => updateStatus(product)}
+                        disabled={statusBusy !== null} onClick={() => updateStatus(product)}
                       >
                         {product.status === "published" ? "Unpublish" : "Publish"}
                       </button>
@@ -274,6 +278,7 @@ export default function ProductsPage() {
         </div>
       </section>
 
+      <DraftProductsPanel />
       <AdminConfirmDialog
         open={Boolean(selected)}
         title="Delete product?"

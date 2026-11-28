@@ -63,7 +63,7 @@ export default function StepDetails({
           {renderInput("name", "Product name", "AR CLEAN Home Cleaning Combo Pack")}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {renderInput("weight", "Net weight", "60 tablets / 100 ml")}
+            {renderInput("weight", "Pack volume or weight (optional)", "850 ml total")}
             {renderInput("expiryDate", "Expiry date", "MM/YYYY")}
           </div>
 
@@ -72,7 +72,7 @@ export default function StepDetails({
               <div>
                 <span className="label m-0">Description</span>
                 <p className="mt-1 text-xs font-medium text-[var(--muted)]">
-                  Ingredients, usage, benefits, dosage guidance, warnings and storage details.
+                  Verified pack contents, usage instructions, precautions and storage details.
                 </p>
               </div>
             </div>
@@ -81,7 +81,7 @@ export default function StepDetails({
               <RichTextEditor
                 value={description}
                 onChange={setDescription}
-                placeholder="Describe ingredients, usage, dosage, warnings, storage, etc."
+                placeholder="Describe combo contents, label directions, precautions and storage."
               />
             </div>
           </div>
@@ -107,12 +107,11 @@ export default function StepDetails({
               </div>
 
               <p className="mt-1 text-sm font-medium leading-5 text-[var(--muted)]">
-                Add short medicine facts like expiry date, weight, dosage form,
-                ingredients, storage or usage.
+                Add verified combo contents, bottle quantities, storage or usage information.
               </p>
 
               <p className="mt-1 text-xs font-medium text-slate-400">
-                Minimum {min}, maximum {max} highlights required.
+                {min > 0 ? `Minimum ${min}, maximum ${max} highlights required.` : `Optional: add up to ${max} verified highlights.`}
               </p>
             </div>
           </div>

@@ -6,7 +6,7 @@ export const siteConfig = {
   tagline: "A cleaner home, made simple.",
   url: /^https?:\/\//i.test(configuredUrl) ? configuredUrl.replace(/\/$/, "") : `https://${configuredUrl.replace(/\/$/, "")}`,
   ogImage: "/images/ar-clean-pack-800.webp",
-  logoImage: "/brand-icon.svg",
+  logoImage: "/logo.png",
   twitterHandle: "",
   author: "AR CLEAN · A R Luxury Enterprises",
   keywords: ["AR CLEAN", "home cleaning combo", "cleaning concentrate", "glass cleaner", "dish wash liquid", "toilet cleaner", "cleaning combo 299"],

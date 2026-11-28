@@ -1,57 +1,28 @@
 "use client";
-
-import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { KeyRound, Plus, Search, ShieldCheck, X } from "lucide-react";
 import AdminPageHeader from "../components/AdminPageHeader";
 import AdminPagination from "../components/AdminPagination";
+import AdminModal from "../components/AdminModal";
+import AdminNotice from "../components/AdminNotice";
+import { useAdmin } from "../components/AdminContext";
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from "../components/AdminStates";
 import AdminStatusBadge from "../components/AdminStatusBadge";
 import { useAdminList } from "../hooks/useAdminList";
-import { AdminApiError, adminApi } from "../lib/adminApi";
+import { adminApi } from "../lib/adminApi";
 import type { AdminRole } from "../types/admin";
-
-type User = { _id: string; name: string; email: string; role: AdminRole; status: "ACTIVE" | "DISABLED"; lastLoginAt?: string };
-const blank = { name: "", email: "", password: "", role: "MANAGER" as AdminRole };
-
-export default function AdminUsersPage() {
-  const list = useAdminList<User>("/users");
-  const [form, setForm] = useState(blank);
-  const [message, setMessage] = useState("");
-
-  const create = async (event: FormEvent) => {
-    event.preventDefault(); setMessage("");
-    try { await adminApi.post("/users", form); setForm(blank); setMessage("Admin user created."); await list.refresh(); }
-    catch (error) { setMessage(error instanceof AdminApiError ? error.message : "Create failed"); }
-  };
-  const update = async (user: User, patch: Partial<User>) => {
-    try { await adminApi.patch(`/users/${user._id}`, patch); setMessage("Admin updated."); await list.refresh(); }
-    catch (error) { setMessage(error instanceof AdminApiError ? error.message : "Update failed"); }
-  };
-
-  return (
-    <div className="grid gap-6">
-      <AdminPageHeader title="Admin users" description="SUPER_ADMIN-only role and account lifecycle management." />
-      <section className="grid gap-6 xl:grid-cols-[360px_1fr]">
-        <form className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={create}>
-          <h3 className="font-semibold">Create administrator</h3>
-          <div className="mt-4 grid gap-3">
-            <Field label="Name" value={form.name} onChange={(value) => setForm({ ...form, name: value })} />
-            <Field label="Email" type="email" value={form.email} onChange={(value) => setForm({ ...form, email: value })} />
-            <Field label="Temporary password" type="password" value={form.password} onChange={(value) => setForm({ ...form, password: value })} />
-            <label className="grid gap-1.5 text-sm font-medium">Role<select className="rounded-lg border border-slate-300 px-3 py-2" value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value as AdminRole })}>{["SUPER_ADMIN", "MANAGER", "SUPPORT", "CONTENT"].map((role) => <option key={role}>{role}</option>)}</select></label>
-            <button className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-medium text-white">Create admin</button>
-            {message && <p className="text-sm text-slate-600">{message}</p>}
-          </div>
-        </form>
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          {list.loading ? <AdminLoadingState /> : list.error ? <AdminErrorState message={list.error} retry={list.refresh} /> : !list.items.length ? <AdminEmptyState title="No admin users" description="Create an administrator." /> : (
-            <div className="divide-y divide-slate-100">{list.items.map((user) => <div className="grid gap-3 p-4 md:grid-cols-[1fr_180px_120px_auto]" key={user._id}><div><p className="font-medium">{user.name}</p><p className="text-sm text-slate-500">{user.email}</p></div><select className="rounded-lg border border-slate-300 px-2 py-2 text-sm" value={user.role} onChange={(event) => update(user, { role: event.target.value as AdminRole })}>{["SUPER_ADMIN", "MANAGER", "SUPPORT", "CONTENT"].map((role) => <option key={role}>{role}</option>)}</select><div className="self-center"><AdminStatusBadge status={user.status} /></div><button className="rounded-lg border border-slate-300 px-3 py-2 text-sm" onClick={() => update(user, { status: user.status === "ACTIVE" ? "DISABLED" : "ACTIVE" })}>{user.status === "ACTIVE" ? "Disable" : "Enable"}</button></div>)}</div>
-          )}
-          <AdminPagination pagination={list.pagination} onPage={list.setPage} onLimit={list.setLimit} />
-        </div>
-      </section>
-    </div>
-  );
+type User={_id:string;name:string;email:string;role:AdminRole;status:'ACTIVE'|'DISABLED';lastLoginAt?:string};
+const roles:AdminRole[]=['SUPER_ADMIN','MANAGER','SUPPORT','CONTENT'];
+const descriptions:Record<AdminRole,string>={SUPER_ADMIN:'Full store access, including team accounts and settings.',MANAGER:'Catalog, inventory, orders, cash collections and customer care.',SUPPORT:'Order processing, customer lookup and review moderation.',CONTENT:'Product content, FAQs and reviews.'};
+export default function AdminUsersPage(){
+ const admin=useAdmin(),list=useAdminList<User>('/users');
+ const [editor,setEditor]=useState<{user?:User;reset?:boolean}|null>(null),[message,setMessage]=useState('');
+ return <div className="grid gap-6"><AdminPageHeader title="Team & access" description="Give each person the access they need. Changes are recorded in your activity log." action={<button className="ar-admin-btn" onClick={()=>setEditor({})}><Plus size={17}/>Add team member</button>}/>{message&&<AdminNotice>{message}</AdminNotice>}<section className="ar-admin-panel"><div className="ar-admin-list-toolbar"><label className="ar-admin-search"><Search size={17}/><input aria-label="Search team" placeholder="Search by name or email" value={String(list.filters.q||'')} onChange={e=>list.updateFilters({q:e.target.value})}/></label><span className="ar-admin-muted">{list.pagination.total} team members</span></div>{list.loading?<AdminLoadingState/>:list.error?<AdminErrorState message={list.error} retry={list.refresh}/>:!list.items.length?<AdminEmptyState title="No matching team members" description="Change your search or add a member."/>:<div className="ar-admin-team-list">{list.items.map(user=><article key={user._id} className="ar-admin-team-row"><div className="ar-admin-avatar">{(user.name||user.email)[0].toUpperCase()}</div><div className="ar-admin-team-identity"><strong>{user.name||'Administrator'}{user._id===admin?.id&&<span className="ar-admin-self">You</span>}</strong><p>{user.email}</p><small>Last login: {user.lastLoginAt?new Date(user.lastLoginAt).toLocaleDateString('en-IN'):'Never signed in'}</small></div><div><span className="ar-admin-role-label"><ShieldCheck size={14}/>{user.role.replaceAll('_',' ').toLowerCase()}</span><AdminStatusBadge status={user.status}/></div><div className="ar-admin-row-actions"><button className="ar-admin-btn secondary" onClick={()=>setEditor({user})}>Manage access</button>{user._id===admin?.id?<Link className="ar-admin-text-link" href="/admin/change-password">Change password</Link>:<button className="ar-admin-icon-btn" aria-label={'Reset password for '+user.name} title="Reset password" onClick={()=>setEditor({user,reset:true})}><KeyRound size={17}/></button>}</div></article>)}</div>}<AdminPagination pagination={list.pagination} onPage={list.setPage} onLimit={list.setLimit}/></section>{editor&&<TeamEditor key={(editor.user?._id||'new')+String(editor.reset)} user={editor.user} reset={editor.reset} isSelf={editor.user?._id===admin?.id} onClose={()=>setEditor(null)} onSaved={()=>{setEditor(null);setMessage(editor.reset?'Password reset. Previous sessions were revoked.':editor.user?'Team member updated.':'Team member created.');void list.refresh();}}/>}</div>;
 }
-function Field({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
-  return <label className="grid gap-1.5 text-sm font-medium">{label}<input required type={type} className="rounded-lg border border-slate-300 px-3 py-2" value={value} onChange={(event) => onChange(event.target.value)} /></label>;
+function TeamEditor({user,reset=false,isSelf,onClose,onSaved}:{user?:User;reset?:boolean;isSelf:boolean;onClose:()=>void;onSaved:()=>void}){
+ const [form,setForm]=useState({name:user?.name||'',email:user?.email||'',role:user?.role||'MANAGER' as AdminRole,status:user?.status||'ACTIVE',password:'',confirmPassword:''}),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const title=reset?'Reset team password':user?'Manage team access':'Add team member';
+ async function save(event:FormEvent){event.preventDefault();if(busy)return;setError('');if((reset||!user)&&form.password!==form.confirmPassword){setError('Passwords do not match.');return;}setBusy(true);try{if(reset)await adminApi.post('/users/'+user?._id+'/reset-password',{password:form.password});else if(user)await adminApi.patch('/users/'+user._id,{name:form.name,role:form.role,status:form.status});else await adminApi.post('/users',{name:form.name,email:form.email,password:form.password,role:form.role});onSaved();}catch(error){setError(error instanceof Error?error.message:'Unable to save team member.');}finally{setBusy(false);}}
+ return <AdminModal label={title} busy={busy} onClose={onClose}><form className="ar-admin-dialog-card" onSubmit={save}><header className="ar-admin-dialog-header"><div><span className="ar-admin-eyebrow">TEAM & ACCESS</span><h2>{title}</h2></div><button type="button" className="ar-admin-icon-btn" disabled={busy} onClick={onClose} aria-label="Close team editor"><X size={20}/></button></header><fieldset disabled={busy} className="ar-admin-form-fields">{!reset&&<><label>Name<input required maxLength={100} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>Email<input required type="email" disabled={!!user} value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label><label>Role<select disabled={isSelf} value={form.role} onChange={e=>setForm({...form,role:e.target.value as AdminRole})}>{roles.map(role=><option key={role} value={role}>{role.replaceAll('_',' ')}</option>)}</select><small>{descriptions[form.role]}</small></label>{user&&<label>Account status<select disabled={isSelf} value={form.status} onChange={e=>setForm({...form,status:e.target.value as "ACTIVE" | "DISABLED"})}><option value="ACTIVE">Active</option><option value="DISABLED">Disabled</option></select>{isSelf&&<small>Your own role and status stay protected.</small>}</label>}</>}{(reset||!user)&&<><p className="ar-admin-muted">{reset?'Share the new password securely. Existing sessions will be revoked.':'Share the temporary password securely with this person.'}</p><label>New password<input required type="password" autoComplete="new-password" minLength={12} value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/><small>12+ characters, with upper/lower case, a number and a symbol.</small></label><label>Confirm password<input required type="password" autoComplete="new-password" value={form.confirmPassword} onChange={e=>setForm({...form,confirmPassword:e.target.value})}/></label></>}</fieldset>{error&&<AdminNotice error>{error}</AdminNotice>}<footer><button type="button" className="ar-admin-btn secondary" disabled={busy} onClick={onClose}>Cancel</button><button className="ar-admin-btn" disabled={busy}>{busy?'Saving?':reset?'Reset password':user?'Save changes':'Create account'}</button></footer></form></AdminModal>;
 }

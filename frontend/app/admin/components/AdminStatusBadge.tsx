@@ -1,12 +1,12 @@
 const tone = (status: string) => {
   const value = status.toUpperCase();
-  if (/ACTIVE|APPROVED|PAID|DELIVERED|PUBLISHED|SUCCESS/.test(value)) {
+  if (/^(ACTIVE|APPROVED|PAID|DELIVERED|PUBLISHED|SUCCESS|PROCESSED|IN STOCK)$/.test(value)) {
     return "bg-emerald-50 text-emerald-700 ring-emerald-600/20";
   }
-  if (/PENDING|REQUESTED|PACKED|SHIPPED|OUT FOR DELIVERY|DRAFT|WARNING/.test(value)) {
+  if (/^(PENDING|REQUESTED|PACKED|SHIPPED|OUT FOR DELIVERY|DRAFT|WARNING|CONFIRMED|LOW STOCK)$/.test(value)) {
     return "bg-amber-50 text-amber-700 ring-amber-600/20";
   }
-  if (/BLOCKED|DISABLED|REJECTED|CANCELLED|FAILED/.test(value)) {
+  if (/^(BLOCKED|DISABLED|REJECTED|CANCELLED|FAILED|UNPAID|INACTIVE|UNPUBLISHED|OUT OF STOCK)$/.test(value)) {
     return "bg-red-50 text-red-700 ring-red-600/20";
   }
   return "bg-slate-100 text-slate-700 ring-slate-500/20";

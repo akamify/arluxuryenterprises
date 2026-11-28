@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Search, Star, ThumbsUp, Trash2 } from "lucide-react";
+import AdminStatusBadge from "../components/AdminStatusBadge";
 import AdminConfirmDialog from "../components/AdminConfirmDialog";
 import AdminPageHeader from "../components/AdminPageHeader";
 import AdminPagination from "../components/AdminPagination";
@@ -49,6 +50,8 @@ export default function ReviewsPage() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [message, setMessage] = useState("");
 
+  const [moderating,setModerating]=useState<string|null>(null);
+  const moderate=async(review:Review,status:string)=>{if(moderating)return;setModerating(review._id);setMessage('');try{await adminApi.patch('/reviews/'+review._id+'/status',{status});setMessage('Review '+status.toLowerCase()+'.');await list.refresh();}catch(error){setMessage(error instanceof Error?error.message:'Moderation failed.');}finally{setModerating(null);}};
   const remove = async () => {
     if (!deleting || deleteBusy) return;
 
@@ -80,7 +83,7 @@ export default function ReviewsPage() {
     <div className="grid gap-5">
       <AdminPageHeader
         title="Reviews"
-        description="Find and delete customer product reviews when cleanup is required."
+        description="Approve, reject or remove customer reviews. Only approved feedback should be published."
       />
 
       <section className="overflow-hidden rounded-[4px] border border-slate-200 bg-white shadow-sm">
@@ -112,6 +115,7 @@ export default function ReviewsPage() {
               />
             </label>
 
+            <select className="ar-admin-filter" aria-label="Review status" value={String(list.filters.status||'')} onChange={e=>list.updateFilters({status:e.target.value})}><option value="">All review statuses</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></select>
             {String(list.filters.q || "").trim() ? (
               <button
                 type="button"
@@ -245,7 +249,7 @@ export default function ReviewsPage() {
                         </p>
                       </td>
 
-                      <td className="px-4 py-4 text-right align-top">
+                      <td className="px-4 py-4 text-right align-top"><div className="flex flex-col items-end gap-2"><AdminStatusBadge status={review.status}/><div className="flex gap-2">{review.status!=="APPROVED"&&<button className="ar-admin-btn secondary" disabled={!!moderating} onClick={()=>void moderate(review,"APPROVED")}>Approve</button>}{review.status!=="REJECTED"&&<button className="ar-admin-btn secondary" disabled={!!moderating} onClick={()=>void moderate(review,"REJECTED")}>Reject</button>}</div></div>
                         <button
                           type="button"
                           className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] border border-red-200 bg-white px-3 text-sm font-bold text-red-700 transition hover:border-red-600 hover:bg-red-600 hover:text-white active:scale-[0.98]"

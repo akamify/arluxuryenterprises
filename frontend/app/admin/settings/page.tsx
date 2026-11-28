@@ -96,7 +96,7 @@ const empty: Settings = {
   seo: {},
   shipping: {},
   homepage: {
-    lovedCustomerCount: 7000,
+    lovedCustomerCount: 0,
     ctaProductId: "",
   },
   instagramReels: {},
@@ -119,7 +119,7 @@ function normalizeSettings(settings?: Partial<Settings> | null): Settings {
       returnWindowDays: settings?.shipping?.returnWindowDays ?? 0,
     },
     homepage: {
-      lovedCustomerCount: settings?.homepage?.lovedCustomerCount ?? 7000,
+      lovedCustomerCount: settings?.homepage?.lovedCustomerCount ?? 0,
       ctaProductId: settings?.homepage?.ctaProductId ?? "",
     },
     instagramReels: {
@@ -153,8 +153,11 @@ export default function SettingsPage() {
   const faviconObjectUrlRef = useRef("");
   const faviconInputRef = useRef<HTMLInputElement>(null);
 
-  const currentLogoUrl = logoPreviewUrl || form.seo?.logoUrl || "";
-  const currentFaviconUrl = faviconPreviewUrl || form.seo?.faviconUrl || "";
+  const savedSnapshot = useRef(JSON.stringify(empty));
+  const hasChanges=JSON.stringify(form)!==savedSnapshot.current || !!logoFile || !!faviconFile;
+  useEffect(()=>{if(!hasChanges)return;const warn=(event:BeforeUnloadEvent)=>event.preventDefault();window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[hasChanges]);
+  const currentLogoUrl = logoPreviewUrl || form.seo?.logoUrl || "/images/ar-clean-logo-192.webp";
+  const currentFaviconUrl = faviconPreviewUrl || form.seo?.faviconUrl || "/images/ar-clean-icon.png";
   const selectedCtaProduct = products.find(
     (product) => String(product.product_id) === String(form.homepage?.ctaProductId || ""),
   );
@@ -179,7 +182,7 @@ export default function SettingsPage() {
 
     adminApi
       .get<{ data: Settings }>("/settings")
-      .then((response) => setForm(normalizeSettings(response.data)))
+      .then((response) => { const normalized=normalizeSettings(response.data); savedSnapshot.current=JSON.stringify(normalized); setForm(normalized); })
       .catch((requestError) =>
         setError(
           requestError instanceof AdminApiError
@@ -311,7 +314,8 @@ export default function SettingsPage() {
 
       const response = await adminApi.put<{ data: Settings }>("/settings", payload);
 
-      setForm(normalizeSettings(response.data));
+      const normalized=normalizeSettings(response.data); savedSnapshot.current=JSON.stringify(normalized);
+      setForm(normalized);
       removeLogoPreview();
       removeFaviconPreview();
       setMessage(uploadedFavicon ? "Favicon uploaded and settings saved." : uploadedLogo ? "Logo uploaded and settings saved." : "Store settings updated.");
@@ -333,10 +337,11 @@ export default function SettingsPage() {
     <div className="grid gap-6">
       <AdminPageHeader
         title="Store settings"
-        description="Persisted identity defaults."
+        description="Manage your business details, invoice information and connected services."
+        action={<div className="ar-admin-row-actions">{hasChanges&&<span role="status" className="ar-admin-muted">Unsaved changes</span>}<button className="ar-admin-btn" type="submit" form="store-settings-form" disabled={saving||!hasChanges}>{saving?"Saving?":"Save settings"}</button></div>}
       />
 
-      <form className="grid gap-6" onSubmit={submit}>
+      <form id="store-settings-form" className="grid gap-6" onSubmit={submit}><fieldset disabled={saving} className="grid min-w-0 gap-6">
 
         <SettingsCard
           title="Brand logo"
@@ -563,8 +568,8 @@ export default function SettingsPage() {
           <Field
             label="Loved customer count"
             type="number"
-            value={String(form.homepage?.lovedCustomerCount ?? 7000)}
-            placeholder="7000"
+            value={String(form.homepage?.lovedCustomerCount ?? 0)}
+            placeholder="0"
             onChange={(value) =>
               setForm({
                 ...form,
@@ -621,7 +626,7 @@ export default function SettingsPage() {
 
           {message && <p className="text-sm text-slate-600">{message}</p>}
         </div>
-      </form>
+      </fieldset></form>
     </div>
   );
 }

@@ -29,10 +29,10 @@ export default function OrderFailedClient({
         </div>
 
         <div className="grid gap-4 px-6 py-8 sm:px-10">
-          <div className="text-2xl font-bold tracking-tight sm:text-3xl">Payment was not completed</div>
+          <div className="text-2xl font-bold tracking-tight sm:text-3xl">Check your payment status</div>
 
           <p className="text-sm leading-6 text-[var(--muted)]">
-            Your order was not confirmed because the payment did not complete.
+            We could not confirm your order here. If money was debited, check My Orders or contact support with your payment reference before paying again.
           </p>
 
           {orderId ? (
@@ -49,7 +49,8 @@ export default function OrderFailedClient({
           ) : null}
 
           <div className="grid gap-3 pt-2">
-            <Link href="/checkout" className="btn btn-primary">
+            <Link href="/orders" className="btn btn-primary">Check My Orders</Link>
+            <Link href="/checkout" className="btn btn-ghost">
               <RotateCcw /> Try Again
             </Link>
             <Link href="/support" className="btn btn-ghost">

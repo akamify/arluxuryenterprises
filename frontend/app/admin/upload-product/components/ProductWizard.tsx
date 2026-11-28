@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import AdminConfirmDialog from "../../components/AdminConfirmDialog";
 import FooterControls from "./FooterControls";
 import StepDetails from "./StepDetails";
 import StepVariants from "./StepVariants";
@@ -18,14 +19,12 @@ import { X } from "lucide-react";
 
 type Props = { product?: EditProduct | null; onSaved?: () => void; onClose?: () => void };
 const steps = [{ id: 1, label: "Details" }, { id: 2, label: "Media & pricing" }];
-const minHighlights = 6, maxHighlights = 10;
-const defaultMedicineHighlights = [
-  { key: "Expiry date", value: "" },
-  { key: "Net weight", value: "" },
-  { key: "Dosage form", value: "" },
-  { key: "Key ingredients", value: "" },
-  { key: "Storage", value: "" },
-  { key: "Usage", value: "" },
+const minHighlights = 0, maxHighlights = 10;
+const defaultComboHighlights = [
+  { key: "Floor Cleaner Concentrate", value: "100 ml" },
+  { key: "Glass Cleaner", value: "250 ml" },
+  { key: "Dish Wash Liquid", value: "250 ml" },
+  { key: "Toilet Cleaner", value: "250 ml" },
 ];
 export default function ProductWizard({ product, onSaved, onClose }: Props) {
   const initializedProductKeyRef = useRef<string>("");
@@ -38,7 +37,7 @@ export default function ProductWizard({ product, onSaved, onClose }: Props) {
   const [autosavedDraftId, setAutosavedDraftId] = useState<number | null>(product?.draft_id || null);
   const [form, setForm] = useState<ProductFormState>({ name: "", sku: "", price: "", selling_price: "", quantity: "", weight: "", expiryDate: "" });
   const [descriptionHtml, setDescriptionHtml] = useState("");
-  const [keyHighlights, setKeyHighlights] = useState<{ key: string; value: string }[]>(defaultMedicineHighlights);
+  const [keyHighlights, setKeyHighlights] = useState<{ key: string; value: string }[]>(defaultComboHighlights);
   const [variants, setVariants] = useState<VariantForm[]>([blankVariant(true)]);
 
   useEffect(() => {
@@ -196,12 +195,12 @@ export default function ProductWizard({ product, onSaved, onClose }: Props) {
     if (missingBasics.length) {
       return setMessage(`Missing required: ${missingBasics.join(", ")}`);
     }
-    if (Number(form.price) <= Number(form.selling_price)) {
-      return setMessage("Price must be greater than discounted price.");
+    if (Number(form.price) < Number(form.selling_price)) {
+      return setMessage("Selling price cannot exceed the listed price.");
     }
     const skuValue = (form.sku || "").trim().toUpperCase();
-    if (!/^[A-Z]{3,5}-\d{2,5}$/.test(skuValue)) {
-      return setMessage("SKU must look like ABC-001 (3-5 uppercase letters, dash, 2-5 digits).");
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,63}$/.test(skuValue)) {
+      return setMessage("Use a 3-64 character SKU with letters, numbers, hyphens or underscores.");
     }
     const detailErr = validateDetails();
     if (detailErr) return setMessage(detailErr);
@@ -265,7 +264,16 @@ export default function ProductWizard({ product, onSaved, onClose }: Props) {
       setUploadProgress(0);
     }
   };
-  const skuOk = /^[A-Z]{3,5}-\d{2,5}$/.test((form.sku || "").trim().toUpperCase());
+  const [confirmClose,setConfirmClose]=useState(false);
+  const hasUnsavedChanges=!!product?.product_id && (
+    form.name!==(product.name||'') || form.sku!==(product.sku||'') || descriptionHtml!==(product.description||'') ||
+    Number(form.price)!==Number(product.price||0) || Number(form.selling_price)!==Number(product.selling_price||0) || Number(form.quantity)!==Number(product.quantity||0) ||
+    JSON.stringify(keyHighlights.filter(item=>item.key&&item.value))!==JSON.stringify(product.key_highlights||[]) ||
+    variants.some(item=>item.imagesFiles.length>0 || !!item.videoFile) || (variants[0]?.imagePreviews?.length||0)!==(product.product_image?.length||0)
+  );
+  useEffect(()=>{if(!hasUnsavedChanges)return;const warn=(event:BeforeUnloadEvent)=>event.preventDefault();window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[hasUnsavedChanges]);
+  const requestClose=()=>{if(hasUnsavedChanges)setConfirmClose(true);else onClose?.();};
+  const skuOk = /^[A-Z0-9][A-Z0-9_-]{2,63}$/.test((form.sku || "").trim().toUpperCase());
   const basicsOk = !!(form.name.trim() && form.sku.trim() && form.price.trim() && form.selling_price.trim());
   const detailErr = validateDetails();
   const variantErr = validateVariants();
@@ -281,13 +289,13 @@ export default function ProductWizard({ product, onSaved, onClose }: Props) {
               ? variantErr
               : "";
   return (
-    <div className="card p-6">
+    <div className="card p-6"><AdminConfirmDialog open={confirmClose} title="Discard product changes?" description="Your unsaved edits will be lost. The saved product stays as it is." confirmLabel="Discard changes" onClose={()=>setConfirmClose(false)} onConfirm={()=>{setConfirmClose(false);onClose?.();}}/>
       <header className="flex items-center justify-between mb-6">
         <div>
           <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">Multi-step flow</p>
           <h2 className="text-xl font-semibold">Upload product</h2>
         </div>
-        <button className="btn btn-ghost" onClick={() => onClose?.()}>
+        <button className="btn btn-ghost" onClick={requestClose}>
           <X size={20} />
           Close
         </button>

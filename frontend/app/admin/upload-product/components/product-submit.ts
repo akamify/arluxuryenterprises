@@ -75,6 +75,7 @@ export async function submitProduct({
   fd.set("price", String(Number(primary?.price || form.price) || 0));
   fd.set("selling_price", String(Number(primary?.discountedPrice || form.selling_price || primary?.price) || 0));
   fd.set("quantity", String(Number(primary?.stock || form.quantity) || 0));
+  if (product?.product_id && Number.isInteger(product.quantity)) fd.set("expectedQuantity", String(product.quantity));
   fd.append("colorVariants", JSON.stringify([]));
   if (!omitNewFiles && primary) {
     const mediaFiles = [...primary.imagesFiles, ...(primary.videoFile ? [primary.videoFile] : [])];

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Download, Eye } from "lucide-react";
+import AdminConfirmDialog from "../../components/AdminConfirmDialog";
+import AdminNotice from "../../components/AdminNotice";
 import AdminPageHeader from "../../components/AdminPageHeader";
 import { AdminErrorState, AdminLoadingState } from "../../components/AdminStates";
 import AdminStatusBadge from "../../components/AdminStatusBadge";
@@ -28,6 +30,8 @@ type Order = {
   phone2?: string;
   amount?: number;
   currency?: string;
+  promo_discount?: number;
+  promo_code?: string;
   payment_status?: string;
   payment_method?: string;
   razorpay_order_id?: string;
@@ -82,15 +86,18 @@ const downloadBlob = async (url: string, filename: string) => {
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const [order, setOrder] = useState<Order | null>(null);
-  const [transitions, setTransitions] = useState<string[]>([]);
+  const [order, setOrder] = useState<Order | null>(()=>adminApi.peek<{data:Order}>(`/orders/${params.id}`)?.data||null);
+  const [transitions, setTransitions] = useState<string[]>(()=>adminApi.peek<{allowedTransitions:string[]}>(`/orders/${params.id}`)?.allowedTransitions||[]);
   const [invoice, setInvoice] = useState<InvoiceListItem | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const [pendingTransition,setPendingTransition] = useState<string | null>(null);
+  const [actionError,setActionError] = useState(false);
   const load = useCallback(() => {
+    setError("");
     adminApi
       .get<{ data: Order; allowedTransitions: string[] }>(`/orders/${params.id}`)
       .then((response) => {
@@ -117,6 +124,8 @@ export default function OrderDetailPage() {
   }, [order?.order_id, order?.status]);
 
   const transition = async (status: string) => {
+    if (saving) return;
+    setActionError(false);
     setSaving(true);
     setMessage("");
     try {
@@ -129,9 +138,10 @@ export default function OrderDetailPage() {
       setMessage(response.message);
       setNote("");
     } catch (requestError) {
+      setActionError(true);
       setMessage(requestError instanceof AdminApiError ? requestError.message : "Transition failed");
     } finally {
-      setSaving(false);
+      setSaving(false); setPendingTransition(null);
     }
   };
 
@@ -166,7 +176,7 @@ export default function OrderDetailPage() {
   const shippingAddress = [order.address_line1, order.city, order.state, order.pinCode, order.country].filter(Boolean).join(", ");
   const subtotal = (order.items || []).reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
   const grandTotal = Number(order.amount || 0) / 100;
-  const shipping = Math.max(0, grandTotal - subtotal);
+  const shipping = Math.max(0, grandTotal - subtotal + Number(order.promo_discount || 0)/100);
   const rows: Array<[string, string]> = [
     ["Order Number", order.order_id ? `#${order.order_id}` : "-"],
     ["Order Date", formatDate(order.createdAt)],
@@ -182,13 +192,13 @@ export default function OrderDetailPage() {
     ["Payment Status", dash(order.payment_status)],
     ["Transaction ID", dash(transactionId)],
     ["Payment Gateway/Provider", dash(provider)],
-    ["Paid Amount", formatInrFromPaise(order.amount)],
+    ["Amount received", order.payment_status?.toLowerCase() === "paid" ? formatInrFromPaise(order.amount) : "Not collected"],
     ["Payment Date", formatDate(order.updatedAt || order.createdAt)],
     ["Currency", dash(order.currency)],
   ];
   const totalRows: Array<[string, string]> = [
     ["Subtotal", formatInr(subtotal)],
-    ["Discount", "-"],
+    ["Promo discount", order.promo_discount ? formatInrFromPaise(order.promo_discount) : "?"],
     ["Shipping Charge", shipping ? formatInr(shipping) : "-"],
     ["GST/Tax", "-"],
     ["Grand Total", formatInrFromPaise(order.amount)],
@@ -223,7 +233,8 @@ export default function OrderDetailPage() {
           </div>
         }
       />
-      {message && <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">{message}</div>}
+      {message && <AdminNotice error={actionError}>{message}</AdminNotice>}
+      <AdminConfirmDialog open={!!pendingTransition} title={"Move order to "+transitionLabel(pendingTransition || "")+"?"} description={pendingTransition === "CANCELLED" ? "Reserved stock will be restored. A paid order will require a refund follow-up." : "Confirm this change after completing the corresponding order step. It will be added to the order timeline."} confirmLabel="Confirm status" busy={saving} onClose={()=>setPendingTransition(null)} onConfirm={()=>{if(pendingTransition)void transition(pendingTransition);}}/>
       <section className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
         <div className="grid gap-6">
           <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -278,7 +289,7 @@ export default function OrderDetailPage() {
             <textarea className="mt-3 min-h-20 w-full rounded-lg border border-slate-300 p-3 text-sm" placeholder="Admin note" value={note} onChange={(event) => setNote(event.target.value)} />
             <div className="mt-3 flex flex-wrap gap-2">
               {transitions.length ? transitions.map((status) => (
-                <button className="rounded-lg bg-slate-950 px-3 py-2 text-sm font-medium text-white disabled:opacity-60" disabled={saving} onClick={() => transition(status)} key={status}>
+                <button className="rounded-lg bg-slate-950 px-3 py-2 text-sm font-medium text-white disabled:opacity-60" disabled={saving} onClick={() => setPendingTransition(status)} key={status}>
                   {transitionLabel(status)}
                 </button>
               )) : <p className="text-sm text-slate-500">No further transitions available.</p>}

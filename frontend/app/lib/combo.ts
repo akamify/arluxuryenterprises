@@ -11,14 +11,14 @@ export const COMBO = {
 } as const;
 
 export const comboContents = [
-  { name: "Cleaning Concentrate", size: "100 ml", use: "For general home cleaning", detail: "A concentrated cleaning essential. Follow the dilution instructions on the bottle before use.", crop: "75 610 240 515" },
-  { name: "Glass Cleaner", size: "250 ml", use: "For glass and mirrors", detail: "A dedicated spray for your glass-cleaning routine. Follow the label directions and check surface compatibility.", crop: "310 385 300 740" },
-  { name: "Dish Wash Liquid", size: "250 ml", use: "For everyday dishwashing", detail: "A kitchen essential for washing utensils. Use as directed and rinse utensils thoroughly.", crop: "585 445 310 680" },
-  { name: "Toilet Cleaner", size: "250 ml", use: "For your bathroom routine", detail: "An angled-neck bottle for toilet cleaning. Read the precautions on the label and never mix cleaning products.", crop: "900 400 300 725" },
+  { name: "Floor Cleaner Concentrate", size: "100 ml", use: "For general home cleaning", detail: "A concentrated cleaning essential. Follow the dilution instructions on the bottle before use.", crop: "125 540 220 510" },
+  { name: "Glass Cleaner", size: "250 ml", use: "For glass and mirrors", detail: "A dedicated spray for your glass-cleaning routine. Follow the label directions and check surface compatibility.", crop: "350 410 270 640" },
+  { name: "Dish Wash Liquid", size: "250 ml", use: "For everyday dishwashing", detail: "A kitchen essential for washing utensils. Use as directed and rinse utensils thoroughly.", crop: "590 480 285 570" },
+  { name: "Toilet Cleaner", size: "250 ml", use: "For your bathroom routine", detail: "An angled-neck bottle for toilet cleaning. Read the precautions on the label and never mix cleaning products.", crop: "875 435 260 615" },
 ] as const;
 
 export const comboFAQs = [
-  { q: "What is included in the ₹299 combo?", a: "One Cleaning Concentrate (100 ml), one Glass Cleaner (250 ml), one Dish Wash Liquid (250 ml) and one Toilet Cleaner (250 ml). The four products are sold together as one combo pack." },
+  { q: "What is included in the ₹299 combo?", a: "One Floor Cleaner Concentrate (100 ml), one Glass Cleaner (250 ml), one Dish Wash Liquid (250 ml) and one Toilet Cleaner (250 ml). The four products are sold together as one combo pack." },
   { q: "Can I buy the products separately?", a: "This website currently offers one complete combo pack. The four bottles are included together, and the quantity selector changes the number of complete packs." },
   { q: "How should I use the products?", a: "Read the instructions and precautions on each bottle. Follow the recommended dilution where applicable, test surface compatibility, keep away from children, and never mix cleaning products." },
   { q: "Where can I find ingredient information?", a: "Ingredient and usage information is printed on the individual bottles. Contact us if you need clarification before placing an order." },

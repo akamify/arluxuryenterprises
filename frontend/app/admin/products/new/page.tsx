@@ -45,7 +45,7 @@ export default function NewProductPage() {
           description={`Maximum product upload limit reached (${limits.currentProducts}/${limits.maxProducts}).`}
         />
         <section className="rounded-xl border border-slate-200 bg-white p-6 text-sm font-medium text-slate-600 shadow-sm">
-          Delete an existing product or increase `MAX_PRODUCT_UPLOAD_LIMIT` in backend `.env` to add more products.
+          Your combo is already in the catalog. Open Products to edit it, update stock, or resume a saved draft.
         </section>
       </div>
     );

@@ -22,8 +22,9 @@ const blankForm: TestimonialForm = {
 };
 
 export default function VideoTestimonialsPage() {
-  const [items, setItems] = useState<VideoTestimonial[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<VideoTestimonial[]>(()=>adminApi.peek<{testimonials:VideoTestimonial[]}>("/settings/video-testimonials")?.testimonials||[]);
+  const [loaded,setLoaded]=useState(()=>!!adminApi.peek("/settings/video-testimonials"));
+  const [loading, setLoading] = useState(()=>!adminApi.peek("/settings/video-testimonials"));
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -41,7 +42,7 @@ export default function VideoTestimonialsPage() {
 
     try {
       const response = await adminApi.get<{ testimonials: VideoTestimonial[] }>("/settings/video-testimonials");
-      setItems(response.testimonials || []);
+      setItems(response.testimonials || []); setLoaded(true);
     } catch (requestError) {
       setError(requestError instanceof AdminApiError ? requestError.message : "Unable to load video testimonials");
     } finally {
@@ -217,7 +218,7 @@ export default function VideoTestimonialsPage() {
       ) : null}
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        {loading ? (
+        {loading && !loaded ? (
           <AdminLoadingState label="Loading video testimonials..." />
         ) : error ? (
           <AdminErrorState message={error} retry={load} />

@@ -1,8 +1,10 @@
 "use client";
+import AdminModal from "../../components/AdminModal";
 
 import { Ban, CheckCircle2, LoaderCircle, ShieldCheck, X } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { useCanManage } from "../../components/AdminContext";
 import AdminStatusBadge from "../../components/AdminStatusBadge";
 import { formatInr, formatInrFromPaise } from "../../lib/money";
 
@@ -177,6 +179,8 @@ export default function CustomerDetailModal({
   onRetry,
   onStatusChange,
 }: Props) {
+  const canManage = useCanManage();
+  const [confirming, setConfirming] = useState(false), [reason, setReason] = useState("");
   const blocked = String(detail?.profile.status || "ACTIVE").toUpperCase() === "BLOCKED";
   const statusAction = blocked ? "ACTIVE" : "BLOCKED";
   const statusLabel = blocked ? "Unblock customer" : "Block customer";
@@ -187,22 +191,10 @@ export default function CustomerDetailModal({
 
   if (!open) return null;
 
-  const confirmStatusChange = () => {
-    const reason =
-      statusAction === "BLOCKED"
-        ? window.prompt("Reason for blocking this customer?") || ""
-        : "";
-    if (statusAction === "BLOCKED" && !window.confirm("Block this customer and revoke active sessions?")) {
-      return;
-    }
-    if (statusAction === "ACTIVE" && !window.confirm("Unblock this customer?")) {
-      return;
-    }
-    onStatusChange(statusAction, reason);
-  };
+  const confirmStatusChange = () => setConfirming(true);
 
   return (
-    <div className="fixed inset-0 z-[80] flex justify-end bg-slate-950/30">
+    <AdminModal label="Customer profile" onClose={onClose} busy={statusUpdating} className="fixed inset-0 z-[80] flex justify-end bg-slate-950/30">
       <button type="button" aria-label="Close customer profile" className="absolute inset-0 cursor-default" onClick={onClose} />
       <aside className="relative flex h-full w-full max-w-4xl flex-col bg-slate-50 shadow-2xl">
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4">
@@ -384,6 +376,7 @@ export default function CustomerDetailModal({
           ) : null}
         </div>
       </aside>
-    </div>
+      {confirming && <AdminModal label={statusLabel} onClose={()=>setConfirming(false)} busy={statusUpdating}><section className="ar-admin-dialog-card"><h2>{statusLabel}?</h2><p>{blocked?'The customer will be able to sign in again.':'Active sessions will be revoked and the customer will be unable to sign in.'}</p>{!blocked&&<label className="ar-admin-form-label">Reason (optional)<textarea value={reason} maxLength={500} onChange={e=>setReason(e.target.value)}/></label>}<footer><button className="ar-admin-btn secondary" onClick={()=>setConfirming(false)}>Keep current status</button><button className="ar-admin-btn" onClick={()=>{onStatusChange(statusAction,reason);setConfirming(false);}}>{statusLabel}</button></footer></section></AdminModal>}
+    </AdminModal>
   );
 }

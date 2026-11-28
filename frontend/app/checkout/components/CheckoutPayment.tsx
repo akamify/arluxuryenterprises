@@ -96,6 +96,8 @@ export default function CheckoutPayment({
   const [paying, setPaying] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"RAZORPAY" | "COD">("RAZORPAY");
   const trackedOrders = useRef(new Set<string>());
+  const checkoutKey = useRef("");
+  const checkoutFingerprint = useRef("");
 
   const recordPurchase = (orderId: string | number | undefined, amount: number, currency: string) => {
     if (!orderId || trackedOrders.current.has(String(orderId))) return;
@@ -150,6 +152,11 @@ export default function CheckoutPayment({
       onError("Your cart is empty.");
       return;
     }
+    const fingerprint = JSON.stringify({ items, selectedAddress, paymentMethod, promo: promo?.code });
+    if (!checkoutKey.current || checkoutFingerprint.current !== fingerprint) {
+      checkoutKey.current = crypto.randomUUID();
+      checkoutFingerprint.current = fingerprint;
+    }
     setPaying(true);
     onError("");
     try {
@@ -167,6 +174,7 @@ export default function CheckoutPayment({
         },
         body: JSON.stringify({
           items: itemsPayload,
+          idempotency_key: checkoutKey.current,
           address_id: selectedAddress,
           email: getUserEmail(),
           promo_code: promo?.code || "",
@@ -209,9 +217,10 @@ export default function CheckoutPayment({
         order_id: orderJson.order?.id,
         prefill: { email: getUserEmail() },
         handler: async (response: RazorpayResponse) => {
+          try {
           const verifyRes = await fetch(`${API_BASE}/payment-success`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-user-token": getUserToken() },
             body: JSON.stringify({
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
@@ -233,15 +242,18 @@ export default function CheckoutPayment({
             });
           } else {
             failToPage(
-              verifyJson?.message || "Payment failed: verification was not confirmed.",
+              verifyJson?.message || "Payment confirmation is pending. Check My Orders or contact support before paying again.",
               verifyJson?.order_id || orderJson.local_order_id,
             );
+          }
+          } catch {
+            failToPage("Payment confirmation is pending. Check My Orders or contact support with your payment ID before paying again.", response.razorpay_order_id);
           }
         },
         modal: {
           ondismiss: () => setPaying(false),
         },
-        theme: { color: "#000000" },
+        theme: { color: "#0B234B" },
       };
 
       const Razorpay = getRazorpay();

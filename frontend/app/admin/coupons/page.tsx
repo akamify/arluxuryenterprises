@@ -1,4 +1,5 @@
 "use client";
+import AdminModal from "../components/AdminModal";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -250,16 +251,7 @@ export default function CouponsPage() {
     void loadOptions();
   }, [loadOptions]);
 
-  useEffect(() => {
-    if (!editorOpen) return;
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [editorOpen]);
 
   const selectedProducts = useMemo(
     () =>
@@ -611,7 +603,7 @@ export default function CouponsPage() {
       </section>
 
       {editorOpen ? (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/40 p-3 sm:p-6">
+        <AdminModal label="Promo code editor" onClose={() => setEditorOpen(false)} busy={saving} className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/40 p-3 sm:p-6">
           <div className="flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
               <div>
@@ -1079,7 +1071,7 @@ export default function CouponsPage() {
               </div>
             </form>
           </div>
-        </div>
+        </AdminModal>
       ) : null}
 
       <AdminConfirmDialog

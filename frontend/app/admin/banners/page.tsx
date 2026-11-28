@@ -1,4 +1,5 @@
 "use client";
+import AdminModal from "../components/AdminModal";
 
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -85,9 +86,10 @@ const blankForm: BannerForm = {
 const isValidUrl = (value: string) => /^https?:\/\/.+/i.test(value.trim());
 
 export default function AdminBannersPage() {
-  const [banners, setBanners] = useState<Banner[]>([]);
+  const [banners, setBanners] = useState<Banner[]>(()=>adminApi.peek<{banners:Banner[]}>("/banners")?.banners||[]);
   const [products, setProducts] = useState<ProductOption[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loaded,setLoaded]=useState(()=>!!adminApi.peek("/banners"));
+  const [loading, setLoading] = useState(()=>!adminApi.peek("/banners"));
   const [saving, setSaving] = useState(false);
 
   const [message, setMessage] = useState("");
@@ -113,7 +115,7 @@ export default function AdminBannersPage() {
 
     try {
       const data = await adminApi.get<{ banners: Banner[] }>("/banners");
-      setBanners(data.banners || []);
+      setBanners(data.banners || []); setLoaded(true);
     } catch (requestError) {
       setError(requestError instanceof AdminApiError ? requestError.message : "Unable to load banners");
     } finally {
@@ -417,7 +419,7 @@ export default function AdminBannersPage() {
           </div>
         )}
 
-        {loading ? (
+        {loading && !loaded ? (
           <AdminLoadingState />
         ) : error ? (
           <AdminErrorState message={error} retry={fetchBanners} />
@@ -696,7 +698,7 @@ function BannerModal({
     : "";
 
   return (
-    <div className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <AdminModal label="Banner editor" onClose={onClose} busy={saving} className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
       <button
         aria-label="Close modal background"
         className="absolute inset-0 cursor-default"
@@ -951,6 +953,6 @@ function BannerModal({
           </button>
         </div>
       </form>
-    </div>
+    </AdminModal>
   );
 }

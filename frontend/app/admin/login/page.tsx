@@ -2,6 +2,8 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { AdminApiError, adminApi } from "../lib/adminApi";
 import type { AdminUser } from "../types/admin";
 
@@ -10,6 +12,7 @@ type LoginResponse = { status: true; admin: AdminUser };
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword,setShowPassword]=useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [redirect, setRedirect] = useState("/admin/dashboard");
@@ -17,7 +20,7 @@ export default function AdminLoginPage() {
 
   useEffect(() => {
     const next = new URLSearchParams(window.location.search).get("redirect");
-    if (next?.startsWith("/admin")) setRedirect(next);
+    if (next && (next === "/admin" || next.startsWith("/admin/")) && !next.includes(String.fromCharCode(92)) && next !== "/admin/login") setRedirect(next);
     adminApi
       .get<LoginResponse>("/auth/me", { redirectOnUnauthorized: false })
       .then(() => router.replace("/admin/dashboard"))
@@ -44,56 +47,15 @@ export default function AdminLoginPage() {
     }
   };
 
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
-      <form
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
-        onSubmit={login}
-      >
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-          AR CLEAN Admin
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-950">Admin sign in</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Use your assigned administrator account.
-        </p>
-
-        <label className="mt-8 grid gap-2 text-sm font-medium text-slate-700">
-          Email or username
-          <input
-            className="rounded-lg border border-slate-300 px-3 py-2.5 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-            type="text"
-            autoComplete="username"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </label>
-        <label className="mt-4 grid gap-2 text-sm font-medium text-slate-700">
-          Password
-          <input
-            className="rounded-lg border border-slate-300 px-3 py-2.5 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </label>
-
-        {message && (
-          <div role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            {message}
-          </div>
-        )}
-        <button
-          className="mt-6 w-full rounded-lg bg-slate-950 px-4 py-2.5 font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 disabled:opacity-60"
-          type="submit"
-          disabled={loading}
-        >
-          {loading ? "Signing in..." : "Sign in"}
-        </button>
-      </form>
-    </main>
-  );
+  return <main className="ar-admin-auth"><div className="ar-admin-auth-wrap">
+    <section className="ar-admin-auth-story"><Link href="/" className="ar-admin-brand"><img src="/images/ar-clean-logo-96.webp" width={43} height={47} alt="" /><span>AR CLEAN<small>Administration</small></span></Link><div><h2>Good care.<br />Great everyday business.</h2><p>Your workspace for combo products, customer orders and a store that runs a little more simply.</p></div><small>A R LUXURY ENTERPRISES</small></section>
+    <form className="ar-admin-auth-form" onSubmit={login}><span className="ar-admin-auth-eyebrow">WELCOME TO YOUR WORKSPACE</span><h1>Admin sign in</h1><p>Use your assigned account to manage your store.</p>
+      <label>Email or username<input type="text" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} required /></label>
+      <label>Password<input type={showPassword?"text":"password"} autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required /></label>
+      <label className="ar-admin-auth-show"><input type="checkbox" checked={showPassword} onChange={e=>setShowPassword(e.target.checked)}/>Show password</label>
+      {message && <div role="alert" className="ar-admin-auth-message">{message}</div>}
+      <button className="ar-admin-auth-submit" type="submit" disabled={loading}>{loading ? "Signing in..." : "Sign in to workspace"}</button>
+      <Link href="/" className="ar-admin-auth-home"><ArrowLeft size={14} /> Back to website</Link>
+    </form>
+  </div></main>;
 }

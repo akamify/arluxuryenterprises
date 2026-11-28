@@ -37,17 +37,17 @@ export const validateProductVariants = (variants: VariantForm[]) => {
   if (!Number.isFinite(discountedPrice) || discountedPrice <= 0) {
     return "Discounted price must be a positive number.";
   }
-  if (discountedPrice >= price) return "Price must be greater than discounted price.";
+  if (discountedPrice > price) return "Selling price cannot exceed the listed price.";
   const imageCount = variant.imagesFiles.length + (variant.imagePreviews || []).length;
-  if (imageCount < 5) {
-    return "Product needs 5-10 images.";
+  if (imageCount < 1) {
+    return "Product needs at least one image (maximum 10).";
   }
   if (imageCount > 10) {
     return "Maximum 10 images allowed.";
   }
   const stock = Number(variant.stock || 0);
-  if (!Number.isFinite(stock) || stock < 0) {
-    return "Stock must be a non-negative number.";
+  if (!Number.isInteger(stock) || stock < 0) {
+    return "Stock must be a non-negative whole number.";
   }
   return "";
 };

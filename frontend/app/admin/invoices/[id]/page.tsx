@@ -88,11 +88,12 @@ export default function InvoiceDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
 
-  const [invoice, setInvoice] = useState<Invoice | null>(null);
+  const [invoice, setInvoice] = useState<Invoice | null>(()=>adminApi.peek<{data:Invoice}>(`/invoices/${params.id}`)?.data||null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
   const load = useCallback(() => {
+    setError("");
     adminApi
       .get<{ data: Invoice }>(`/invoices/${params.id}`)
       .then((response) => setInvoice(response.data))

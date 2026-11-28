@@ -1,4 +1,5 @@
 "use client";
+import AdminModal from "../components/AdminModal";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
@@ -58,9 +59,10 @@ const withAnswerPunctuation = (value: string, maxLength: number) => {
 };
 
 export default function AdminFaqsPage() {
-  const [faqs, setFaqs] = useState<Faq[]>([]);
-  const [limits, setLimits] = useState(defaultLimits);
-  const [loading, setLoading] = useState(false);
+  const [faqs, setFaqs] = useState<Faq[]>(()=>adminApi.peek<{data:Faq[]}>("/settings/faqs")?.data||[]);
+  const [limits, setLimits] = useState(()=>adminApi.peek<{limits:FaqLimits}>("/settings/faqs")?.limits||defaultLimits);
+  const [loaded,setLoaded]=useState(()=>!!adminApi.peek("/settings/faqs"));
+  const [loading, setLoading] = useState(()=>!adminApi.peek("/settings/faqs"));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -76,7 +78,7 @@ export default function AdminFaqsPage() {
     setError("");
     try {
       const response = await adminApi.get<{ data?: Faq[]; limits?: FaqLimits }>("/settings/faqs");
-      setFaqs(response.data || []);
+      setFaqs(response.data || []); setLoaded(true);
       setLimits(response.limits || defaultLimits);
     } catch (requestError) {
       setError(requestError instanceof AdminApiError ? requestError.message : "Unable to load FAQs");
@@ -248,7 +250,7 @@ export default function AdminFaqsPage() {
           </div>
         )}
 
-        {loading ? (
+        {loading && !loaded ? (
           <AdminLoadingState />
         ) : error ? (
           <AdminErrorState message={error} retry={load} />
@@ -338,7 +340,7 @@ function FaqModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <AdminModal label="FAQ editor" onClose={onClose} busy={saving} className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
       <button aria-label="Close modal background" className="absolute inset-0 cursor-default" onClick={onClose} type="button" />
       <form className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onSubmit={onSubmit}>
         <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4">
@@ -360,7 +362,7 @@ function FaqModal({
               className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-slate-900"
               maxLength={limits.questionMax}
               minLength={limits.questionMin}
-              placeholder="How long does delivery take?"
+              placeholder="What is included in the combo?"
               value={form.question}
               onChange={(event) => onChange({ ...form, question: event.target.value })}
             />
@@ -373,7 +375,7 @@ function FaqModal({
               className="min-h-[150px] rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-slate-900"
               maxLength={limits.answerMax}
               minLength={limits.answerMin}
-              placeholder="Orders are usually dispatched within 1-2 business days."
+              placeholder="Enter a clear answer using verified product or store information."
               value={form.answer}
               onChange={(event) => onChange({ ...form, answer: event.target.value })}
             />
@@ -412,6 +414,6 @@ function FaqModal({
           </button>
         </div>
       </form>
-    </div>
+    </AdminModal>
   );
 }

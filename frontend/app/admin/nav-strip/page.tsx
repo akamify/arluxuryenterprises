@@ -1,4 +1,5 @@
 "use client";
+import AdminModal from "../components/AdminModal";
 
 import {
     useEffect,
@@ -389,7 +390,7 @@ function NavStripEditorModal({
     onChange: (form: NavStripForm) => void;
 }) {
     return (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 px-4 py-6">
+        <AdminModal label="Announcement editor" onClose={onClose} busy={saving} className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 px-4 py-6">
             <form
                 onSubmit={onSubmit}
                 className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white shadow-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -572,7 +573,7 @@ function NavStripEditorModal({
                     </button>
                 </div>
             </form>
-        </div>
+        </AdminModal>
     );
 }
 

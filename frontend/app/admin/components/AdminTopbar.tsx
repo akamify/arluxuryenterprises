@@ -1,51 +1,14 @@
-"use client";
-
-import { LogOut, Menu, Search } from "lucide-react";
+﻿"use client";
+import Link from "next/link";
+import { ArrowUpRight, LogOut, Menu } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { adminApi } from "../lib/adminApi";
 import type { AdminUser } from "../types/admin";
-
-const titleFromPath = (pathname: string) => {
-  const segment = pathname.split("/").filter(Boolean).at(-1) || "dashboard";
-  return segment
-    .split("-")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-};
-
-type Props = { admin: AdminUser; onMenu: () => void };
-
-export default function AdminTopbar({ admin, onMenu }: Props) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const logout = async () => {
-    await adminApi.post("/auth/logout");
-    router.replace("/admin/login");
-    router.refresh();
-  };
-
-  return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
-      <button
-        aria-label="Open admin navigation"
-        className="rounded-lg border border-slate-200 p-2 text-slate-700 lg:hidden"
-        onClick={onMenu}
-      >
-        <Menu size={19} />
-      </button>
-      <div className="min-w-0 flex-1">
-        <h1 className="truncate text-lg font-semibold text-slate-950">{titleFromPath(pathname)}</h1>
-      </div>
-      <div className="hidden max-w-xs flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-slate-400 md:flex">
-        <Search size={16} />
-        <span className="text-sm">Search within the current page</span>
-      </div>
-      <button
-        className="rounded-lg bg-red-500 border border-slate-300 px-3 py-2 text-sm font-medium text-white hover:text-white hover:bg-red-300"
-        onClick={logout}
-      >
-        <LogOut size={14} />
-      </button>
-    </header>
-  );
+export default function AdminTopbar({ admin, onMenu, menuOpen = false }: { admin: AdminUser; onMenu: () => void; menuOpen?: boolean }) {
+  const path = usePathname().split("/")[2] || "dashboard", router = useRouter();
+  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const title = path.split("-").map(word => word[0]?.toUpperCase() + word.slice(1)).join(" ");
+  async function logout() { setBusy(true); try { await adminApi.post("/auth/logout"); router.replace("/admin/login"); router.refresh(); } catch { setError("Sign out failed. Please try again."); setBusy(false); } }
+  return <header className="ar-admin-topbar"><div className="ar-admin-breadcrumb"><button className="ar-admin-mobile-toggle" aria-label="Open administration navigation" aria-expanded={menuOpen} aria-controls="admin-navigation-drawer" onClick={onMenu}><Menu size={21} /></button><span>Workspace <i>/</i> <strong>{title}</strong></span></div><div className="ar-admin-topbar-actions"><Link href="/" className="ar-admin-view-site" target="_blank" rel="noopener noreferrer">View website <ArrowUpRight size={16} /></Link><Link href="/admin/change-password" className="ar-admin-account"><span>{(admin.name || admin.email || "A")[0].toUpperCase()}</span><div>{admin.name || "Administrator"}<small>{admin.role.replaceAll("_", " ").toLowerCase()}</small></div></Link><button className="ar-admin-signout" aria-label="Sign out" disabled={busy} onClick={() => void logout()}><LogOut size={18} /></button></div>{error && <p role="alert" className="ar-admin-topbar-error">{error}</p>}</header>;
 }

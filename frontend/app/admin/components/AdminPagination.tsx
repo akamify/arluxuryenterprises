@@ -11,11 +11,11 @@ export default function AdminPagination({ pagination, onPage, onLimit }: Props) 
   const start = pagination.total ? (pagination.page - 1) * pagination.limit + 1 : 0;
   const end = Math.min(pagination.total, pagination.page * pagination.limit);
   return (
-    <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+    <div className="ar-admin-pagination flex flex-col gap-3 border-t border-slate-200 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
       <span className="text-slate-500">
         Showing {start}-{end} of {pagination.total}
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2" aria-label="Pagination">
         {onLimit && (
           <select
             aria-label="Rows per page"
@@ -30,6 +30,7 @@ export default function AdminPagination({ pagination, onPage, onLimit }: Props) 
             ))}
           </select>
         )}
+        <div className="ar-admin-page-buttons">
         <button
           aria-label="Previous page"
           className="rounded-lg border border-slate-300 p-2 disabled:opacity-40"
@@ -38,7 +39,7 @@ export default function AdminPagination({ pagination, onPage, onLimit }: Props) 
         >
           <ChevronLeft size={16} />
         </button>
-        <span className="min-w-24 text-center">
+        <span className="text-center" aria-live="polite">
           Page {pagination.page} of {Math.max(1, pagination.totalPages)}
         </span>
         <button
@@ -49,6 +50,7 @@ export default function AdminPagination({ pagination, onPage, onLimit }: Props) 
         >
           <ChevronRight size={16} />
         </button>
+        </div>
       </div>
     </div>
   );

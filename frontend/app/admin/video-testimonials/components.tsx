@@ -1,4 +1,5 @@
 "use client";
+import AdminModal from "../components/AdminModal";
 
 import type { ChangeEvent, FormEvent } from "react";
 import { Pencil, Trash2, Upload, Video, X } from "lucide-react";
@@ -180,7 +181,7 @@ export function TestimonialModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4">
+    <AdminModal label="Video testimonial editor" onClose={onClose} busy={saving || uploading} className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4">
       <button aria-label="Close modal" className="absolute inset-0 cursor-default" onClick={onClose} type="button" />
 
       <form className="relative z-10 grid max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl" onSubmit={onSubmit}>
@@ -249,6 +250,6 @@ export function TestimonialModal({
           </button>
         </div>
       </form>
-    </div>
+    </AdminModal>
   );
 }
