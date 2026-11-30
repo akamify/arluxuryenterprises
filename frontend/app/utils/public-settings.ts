@@ -78,12 +78,32 @@ export type ProductDetailContent = {
 };
 
 export const defaultProductDetailContent: ProductDetailContent = {
-  science: { heading: "Four essentials, one combo", subtitle: "Everyday cleaning products for your home.", cards: [] },
-  ritual: { heading: "Usage & care", subtitle: "Follow the instructions on each bottle.", imageUrl: "/images/ar-clean-pack-800.webp", steps: [
-    { title: "Read the label", description: "Check dilution instructions and surface compatibility before use." },
-    { title: "Keep products separate", description: "Never mix cleaning products. Avoid contact with eyes and skin." },
-    { title: "Store with care", description: "Keep bottles closed and out of reach of children." },
-  ] },
+  science: {
+    heading: "Four essentials, one combo",
+    subtitle: "Everyday cleaning products for your home.",
+    cards: [],
+  },
+  ritual: {
+    heading: "Usage & care",
+    subtitle: "Follow the instructions on each bottle.",
+    imageUrl: "/images/ar-clean-pack-800.webp",
+    steps: [
+      {
+        title: "Read the label",
+        description:
+          "Check dilution instructions and surface compatibility before use.",
+      },
+      {
+        title: "Keep products separate",
+        description:
+          "Never mix cleaning products. Avoid contact with eyes and skin.",
+      },
+      {
+        title: "Store with care",
+        description: "Keep bottles closed and out of reach of children.",
+      },
+    ],
+  },
 };
 
 export const defaultPublicSettings: PublicSettings = {
@@ -149,14 +169,20 @@ async function fetchWithTimeout(url: string, options?: RequestInit) {
 let settingsRequest: Promise<PublicSettings> | null = null;
 
 async function loadPublicSettings(): Promise<PublicSettings> {
-  const response = await fetchWithTimeout("/api/site-settings", { cache: "no-store" });
+  const response = await fetchWithTimeout("/api/site-settings", {
+    cache: "no-store",
+  });
   if (!response.ok) throw new Error("Settings request failed");
   const payload = (await response.json()) as { data?: Partial<PublicSettings> };
   return {
     ...defaultPublicSettings,
     ...payload.data,
     storeName: siteInfo.name,
-    supportEmail: /jeevan|purefire|slcreation/i.test(payload.data?.supportEmail || "") ? siteInfo.supportEmail : (payload.data?.supportEmail || siteInfo.supportEmail),
+    supportEmail: /jeevan|purefire|slcreation/i.test(
+      payload.data?.supportEmail || "",
+    )
+      ? siteInfo.supportEmail
+      : payload.data?.supportEmail || siteInfo.supportEmail,
     socialLinks: {
       ...defaultPublicSettings.socialLinks,
       ...(payload.data?.socialLinks || {}),
@@ -178,13 +204,21 @@ async function loadPublicSettings(): Promise<PublicSettings> {
       ...(payload.data?.shipping || {}),
     },
     faqs: payload.data?.faqs || defaultPublicSettings.faqs,
-    videoTestimonials: payload.data?.videoTestimonials || defaultPublicSettings.videoTestimonials,
-    productDetailContent: payload.data?.productDetailContent || defaultPublicSettings.productDetailContent,
+    videoTestimonials:
+      payload.data?.videoTestimonials ||
+      defaultPublicSettings.videoTestimonials,
+    productDetailContent:
+      payload.data?.productDetailContent ||
+      defaultPublicSettings.productDetailContent,
   };
 }
 
 // Reuse settings across contact, policy and account pages within a visit.
 export function fetchPublicSettings(): Promise<PublicSettings> {
-  if (!settingsRequest) settingsRequest = loadPublicSettings().catch(error => { settingsRequest = null; throw error; });
+  if (!settingsRequest)
+    settingsRequest = loadPublicSettings().catch((error) => {
+      settingsRequest = null;
+      throw error;
+    });
   return settingsRequest;
 }

@@ -1,3 +1,4 @@
+import hiringRoutes from './admin.hiring.routes.js';
 import { Router } from '../../http/router.mjs';
 import { requireAdminAuth } from "../../middleware/adminAuth.middleware.js";
 import { adminApiRateLimit } from "../../middleware/adminRateLimit.middleware.js";
@@ -26,6 +27,7 @@ const router = Router();
 router.use("/auth", authRoutes);
 router.use(adminApiRateLimit, requireAdminAuth);
 router.post("/media/sign", signProductUpload);
+router.use("/hiring",hiringRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/analytics", analyticsRoutes);
 router.use("/products", productRoutes);

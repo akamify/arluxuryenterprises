@@ -386,3 +386,10 @@ export const sendOtpEmail = async (email, otp) => {
 
   await sendBrevoEmail({ to: email, subject, text, html });
 };
+
+export async function sendHiringEnquiryEmail(application,to){
+ const fields=[['Reference',application.reference],['Name',application.name],['Email',application.email],['Phone',application.phone],['City',application.city],['Area of interest',application.interest],['Experience',application.experience],['Profile / resume link',application.profileUrl||'Not provided'],['About the applicant',application.message]];
+ const text=fields.map(([label,value])=>label+': '+value).join('\n\n');
+ const html='<div style="font-family:Arial,sans-serif;color:#0B234B;max-width:640px"><h2>New hiring application</h2>'+fields.map(([label,value])=>'<p><strong>'+escapeHtml(label)+'</strong><br>'+escapeHtml(value).replace(/\n/g,'<br>')+'</p>').join('')+'<p>Review this application in Administration &gt; Hiring applications.</p></div>';
+ await sendBrevoEmail({to,subject:'Hiring application '+application.reference+' | AR CLEAN',text,html});
+}

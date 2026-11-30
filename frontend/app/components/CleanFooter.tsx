@@ -8,6 +8,7 @@ const shopLinks = [
   { href: "/product#inside", label: "What's Inside" },
   { href: "/product#usage", label: "Usage & Care" },
   { href: "/about", label: "Our Story" },
+  { href: "/hiring", label: "Careers" },
 ];
 const helpLinks = [
   { href: "/faqs", label: "Common Questions" },

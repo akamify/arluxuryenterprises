@@ -138,3 +138,14 @@ customer ownership, admin endpoints/FAQs, draft visibility, request limits,
 price tampering, stock races, cancellation, captured-payment retries, webhook
 signatures, OTP single use/rate limits, and PDF/ZIP invoices. Live credentials,
 actual payment capture and provider delivery must be checked in your environment.
+
+
+## Hiring applications
+
+The public `/hiring` page submits to `POST /api/hiring`. Submissions are validated, rate limited, deduplicated using a per-form random submission ID, and saved to the HiringApplication collection before a Brevo notification is attempted. Consent is required; optional resume/profile links must use HTTPS. No resume files or identity documents are uploaded.
+
+Set server-only `ENQUIRY_EMAIL` in `frontend/.env` to the recruitment/enquiry inbox. If empty, the recipient is Admin Settings supportEmail, then NEXT_PUBLIC_SUPPORT_EMAIL. Existing BREVO_API_KEY and verified BREVO_SENDER are used. Authorize the deployment server's outbound IP in Brevo. Saved applications are never discarded if email fails; the applicant still receives their application reference. Admins see the failed notification and can retry it after correcting configuration.
+
+`/admin/hiring` is available to SUPER_ADMIN and MANAGER. It supports search, status filters, pagination, application details, internal notes and notification retry. Its API routes are GET /api/admin/hiring, PATCH /api/admin/hiring/:id and POST /api/admin/hiring/:id/retry-email. Applicant data is not exposed by a public read endpoint. Retrying a successfully notified record does not resend it. Status/notes and notification-retry actions are audited.
+
+The application collection creates its unique submission/reference indexes on first submission. `npm run admin:setup` also includes the model in normal index checks. Deployment needs the updated source, a production build and an app restart. UI/backend tests use fake applications and mocked Brevo responses; no real application or notification is sent during verification.

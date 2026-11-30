@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Activity, ArrowUpRight, BarChart3, Boxes, CircleDollarSign, CircleHelp, Contact, FileText, Gauge, Package, Settings, ShieldCheck, ShoppingBag, Star, TicketPercent, Truck, Users, X } from "lucide-react";
+import { Activity, BriefcaseBusiness, ArrowUpRight, BarChart3, Boxes, CircleDollarSign, CircleHelp, Contact, FileText, Gauge, Package, Settings, ShieldCheck, ShoppingBag, Star, TicketPercent, Truck, Users, X } from "lucide-react";
 import type { AdminRole } from "../types/admin";
 const catalog: AdminRole[] = ["SUPER_ADMIN", "MANAGER", "CONTENT"];
 const commerce: AdminRole[] = ["SUPER_ADMIN", "MANAGER", "SUPPORT"];
@@ -10,7 +10,7 @@ const groups = [
   { label: "OVERVIEW", items: [{ label: "Dashboard", href: "/admin/dashboard", Icon: Gauge }, { label: "Reports & Analytics", href: "/admin/analytics", Icon: BarChart3 }] },
   { label: "STORE MANAGEMENT", items: [{ label: "Combo Products", href: "/admin/products", Icon: ShoppingBag, roles: catalog }, { label: "Inventory", href: "/admin/inventory", Icon: Boxes, roles: catalog }, { label: "Orders", href: "/admin/orders", Icon: Package, roles: commerce }, { label: "Invoices", href: "/admin/invoices", Icon: FileText, roles: commerce }, { label: "Promo Codes", href: "/admin/coupons", Icon: TicketPercent, roles: ["SUPER_ADMIN", "MANAGER"] }] },
   { label: "CUSTOMER CARE", items: [{ label: "Customers", href: "/admin/customers", Icon: Contact, roles: commerce }, { label: "Reviews", href: "/admin/reviews", Icon: Star }, { label: "FAQs", href: "/admin/faqs", Icon: CircleHelp, roles: catalog }, { label: "Shipping", href: "/admin/shipping", Icon: Truck, roles: commerce }, { label: "Payments", href: "/admin/payments", Icon: CircleDollarSign, roles: commerce }] },
-  { label: "WORKSPACE", items: [{ label: "Store Settings", href: "/admin/settings", Icon: Settings, roles: ["SUPER_ADMIN"] }, { label: "Team & Access", href: "/admin/users", Icon: Users, roles: ["SUPER_ADMIN"] }, { label: "Activity Logs", href: "/admin/audit-logs", Icon: Activity, roles: ["SUPER_ADMIN"] }, { label: "Change Password", href: "/admin/change-password", Icon: ShieldCheck }] },
+  { label: "WORKSPACE", items: [{ label: "Hiring Applications", href: "/admin/hiring", Icon: BriefcaseBusiness, roles: ["SUPER_ADMIN", "MANAGER"] }, { label: "Store Settings", href: "/admin/settings", Icon: Settings, roles: ["SUPER_ADMIN"] }, { label: "Team & Access", href: "/admin/users", Icon: Users, roles: ["SUPER_ADMIN"] }, { label: "Activity Logs", href: "/admin/audit-logs", Icon: Activity, roles: ["SUPER_ADMIN"] }, { label: "Change Password", href: "/admin/change-password", Icon: ShieldCheck }] },
 ];
 type Props = { open: boolean; onClose: () => void; role: AdminRole };
 export default function AdminSidebar({ open, onClose, role }: Props) {

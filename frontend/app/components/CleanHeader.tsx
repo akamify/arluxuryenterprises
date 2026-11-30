@@ -20,9 +20,8 @@ export function CleanBrand({ onNavigate }: { onNavigate?: () => void } = {}) {
 const links = [
   { href: "/", label: "Home" },
   { href: "/product", label: "Combo Pack" },
-  { href: "/#use-cases", label: "Use Cases" },
   { href: "/about", label: "About Us" },
-  { href: "/faqs", label: "FAQs" },
+  { href: "/hiring", label: "Careers" },
   { href: "/contact", label: "Contact" },
 ];
 

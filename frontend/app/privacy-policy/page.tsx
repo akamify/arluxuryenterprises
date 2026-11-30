@@ -1,5 +1,5 @@
 import PolicyPage from "../components/PolicyPage";
-import { policyUpdated, privacySections } from "../utils/policy-content";
+import { privacySections } from "../utils/policy-content";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -7,7 +7,7 @@ export default function PrivacyPolicyPage() {
       title="Privacy Policy"
       intro="This policy explains what customer information we collect, why we collect it, and how it is used to operate the store safely."
       sections={privacySections}
-      updated={policyUpdated}
+      updated="29 November 2026"
     />
   );
 }

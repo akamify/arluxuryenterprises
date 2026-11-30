@@ -1,0 +1,10 @@
+import {Router} from '../../http/router.mjs';
+import {requireAdminPermission} from '../../middleware/adminPermission.middleware.js';
+import {auditAdminAction} from '../../middleware/adminAudit.middleware.js';
+import {listApplications,updateApplication,retryNotification} from '../../controllers/hiring.controller.js';
+const router=Router();
+router.use(requireAdminPermission('hiring.manage'));
+router.get('/',listApplications);
+router.patch('/:id',auditAdminAction('HIRING_APPLICATION_UPDATED','HIRING_APPLICATION',req=>req.params.id),updateApplication);
+router.post('/:id/retry-email',auditAdminAction('HIRING_NOTIFICATION_RETRIED','HIRING_APPLICATION',req=>req.params.id),retryNotification);
+export default router;

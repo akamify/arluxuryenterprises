@@ -11,6 +11,7 @@ process.env.RAZORPAY_KEY_ID = 'rzp_test_isolated';
 process.env.RAZORPAY_KEY_SECRET = 'isolated-payment-secret';
 process.env.RAZORPAY_WEBHOOK_SECRET = 'isolated-webhook-secret';
 process.env.BREVO_API_KEY = 'isolated-mail-key';
+process.env.ENQUIRY_EMAIL = 'careers@example.invalid';
 process.env.BREVO_SENDER = 'AR CLEAN <test@example.invalid>';
 process.env.MONGODB_DB = 'ar_clean_test';
 process.env.NODE_ENV = 'test';
@@ -19,11 +20,13 @@ let replica, dispatch, webhook, Product, Order, Address, Session, Admin, transit
 let adminCookie, contentCookie, otp, remoteAmount = 29900, remoteStatus = 'captured', remoteId = 0;
 const realFetch = globalThis.fetch;
 const requests = [];
+const hiringEmails=[];let failHiringEmail=false;
 globalThis.fetch = async (input, options = {}) => {
   const url = String(input);
   requests.push(url);
   if (url === 'https://api.brevo.com/v3/smtp/email') {
     const message = JSON.parse(options.body);
+    if(message.subject.startsWith('Hiring application')){if(failHiringEmail)return Response.json({message:'Blocked test sender'},{status:401});hiringEmails.push(message);}
     if (/sign-in code/i.test(message.subject)) otp = message.textContent.match(/\b\d{4}\b/)?.[0];
     return Response.json({ messageId: 'test-only' });
   }
@@ -299,4 +302,30 @@ test('India business dates and twelve-month charts include the current month', a
   const { data } = await result.json();
   assert.equal(data.revenueSeries.length, 12);
   assert.equal(data.revenueSeries.at(-1).date, indiaDateKey().slice(0, 7));
+});
+
+const hiringBody=(extra={})=>({submissionId:crypto.randomUUID(),name:'Test Applicant',email:'candidate@example.invalid',phone:'+91 90000 00001',city:'Delhi',interest:'Operations & logistics',experience:'1-3 years',profileUrl:'https://example.invalid/profile',message:'I have experience coordinating daily operations and supporting a team.',consent:true,...extra});
+test('hiring applications are saved, emailed and deduplicated on a retried submission',async()=>{
+ const body=hiringBody();const response=await api('hiring',{body});assert.equal(response.status,201);const result=await response.json();assert.match(result.reference,/^ARH-/);
+ const row=await mongoose.models.HiringApplication.findOne({submissionId:body.submissionId}).lean();assert.equal(row.status,'NEW');assert.equal(row.emailStatus,'SENT');assert.ok(row.consentAt);assert.equal(hiringEmails.length,1);assert.equal(hiringEmails[0].to[0].email,'careers@example.invalid');
+ const repeat=await api('hiring',{body});assert.equal(repeat.status,200);assert.equal((await repeat.json()).reference,result.reference);assert.equal(hiringEmails.length,1);assert.equal(await mongoose.models.HiringApplication.countDocuments({submissionId:body.submissionId}),1);
+});
+test('hiring email failures preserve the application and administrators can retry',async()=>{
+ failHiringEmail=true;const body=hiringBody({email:'email-failure@example.invalid'});const response=await api('hiring',{body});assert.equal(response.status,201);let row=await mongoose.models.HiringApplication.findOne({submissionId:body.submissionId}).lean();assert.equal(row.emailStatus,'FAILED');
+ failHiringEmail=false;const retried=await api('admin/hiring/'+row._id+'/retry-email',{cookie:adminCookie});assert.equal(retried.status,200);row=await mongoose.models.HiringApplication.findById(row._id).lean();assert.equal(row.emailStatus,'SENT');const count=hiringEmails.length;
+ await api('admin/hiring/'+row._id+'/retry-email',{cookie:adminCookie});assert.equal(hiringEmails.length,count);
+});
+test('hiring management requires permission, supports filters and stores private notes',async()=>{
+ assert.equal((await api('admin/hiring',{method:'GET'})).status,401);assert.equal((await api('admin/hiring',{method:'GET',cookie:contentCookie})).status,403);
+ const list=await (await api('admin/hiring?q=Test%20Applicant',{method:'GET',cookie:adminCookie})).json();assert.ok(list.data.length);assert.ok(!('submissionId' in list.data[0]));const id=list.data[0]._id;
+ const saved=await api('admin/hiring/'+id,{method:'PATCH',cookie:adminCookie,body:{status:'SHORTLISTED',notes:'Arrange an introductory call.'}});assert.equal(saved.status,200);assert.equal((await saved.json()).data.notes,'Arrange an introductory call.');
+ const filtered=await (await api('admin/hiring?status=SHORTLISTED',{method:'GET',cookie:adminCookie})).json();assert.equal(filtered.pagination.total,1);
+ assert.equal((await api('admin/hiring/'+id,{method:'PATCH',cookie:adminCookie,body:{status:'INVALID',notes:''}})).status,400);
+});
+test('hiring validates consent, safe links, spam and request origin',async()=>{
+ assert.equal((await api('hiring',{body:hiringBody({consent:false})})).status,400);
+ assert.equal((await api('hiring',{body:hiringBody({profileUrl:'javascript:alert(1)'})})).status,400);
+ assert.equal((await api('hiring',{body:hiringBody(),headers:{origin:'https://evil.invalid'}})).status,403);
+ const before=await mongoose.models.HiringApplication.countDocuments();await api('hiring',{body:hiringBody({website:'spam.invalid'}),headers:{'x-forwarded-for':'203.0.113.8'}});assert.equal(await mongoose.models.HiringApplication.countDocuments(),before);
+ let last;for(let i=0;i<6;i++)last=await api('hiring',{body:hiringBody({email:'rate-test@example.invalid',consent:false}),headers:{'x-forwarded-for':'203.0.113.9'}});assert.equal(last.status,429);
 });

@@ -1,3 +1,4 @@
+import { submitApplication } from './controllers/hiring.controller.js';
 import { withRequestTasks } from './tasks.mjs';
 ﻿import { Router, flattenRoutes, matchRoute, runHandlers } from './http/router.mjs';
 import { HandlerResponse, readHandlerRequest } from './http/adapter.mjs';
@@ -7,7 +8,7 @@ import adminRouter from './router/admin/index.js';
 import userRouter from './router/user.router.js';
 import authRouter from './router/auth.router.js';
 import { getPublicSettings } from './controllers/admin/settings.controller.js';
-const root=Router();root.use('/api/admin',adminRouter);root.use('/api/user',userRouter);root.use('/api/auth',authRouter);root.get('/api/site-settings',getPublicSettings);
+const root=Router();root.post('/api/hiring',submitApplication);root.use('/api/admin',adminRouter);root.use('/api/user',userRouter);root.use('/api/auth',authRouter);root.get('/api/site-settings',getPublicSettings);
 export const routes=flattenRoutes(root);
 async function dispatchRequest(request){
   try{

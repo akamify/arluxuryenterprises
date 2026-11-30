@@ -1,6 +1,7 @@
 export const ADMIN_PERMISSIONS = {
   SUPER_ADMIN: ["*"],
   MANAGER: [
+    "hiring.manage",
     "dashboard.read",
     "products.manage",
     "categories.manage",

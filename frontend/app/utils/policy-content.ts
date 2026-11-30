@@ -19,6 +19,13 @@ export const supportSections = [
 
 export const privacySections = [
   {
+    title: "Hiring applications",
+    body: [
+      "When you apply to work with A R Luxury Enterprises, we collect the contact details, city, area of interest, experience, message and optional resume or profile link that you submit. We use these details to review your application and contact you about relevant opportunities.",
+      "Applications are stored in our recruitment inbox and an enquiry notification containing your application is sent through our email provider. Access to the admin recruitment inbox is restricted to authorized administrators. Please do not submit financial information or identity documents in this form. Contact us about your application using its reference number.",
+    ],
+  },
+  {
     title: "Information we collect",
     body: [
       "We collect only the information required to process orders and provide support, such as name, email, phone number, delivery address, order details, payment status, and customer messages.",
